@@ -75,6 +75,10 @@
     owner = config.users.users.kog.name;
   };
 
+  # libfido2's udev rules set GROUP="plugdev", which NixOS doesn't define.
+  # Access comes from TAG+="uaccess"; the empty group only quiets udevd.
+  users.groups.plugdev = {};
+
   services = {
     borgbackup.jobs = let
       common-excludes = [

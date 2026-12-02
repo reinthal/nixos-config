@@ -86,6 +86,10 @@
 
   hardware.graphics.enable = true;
 
+  # libfido2's udev rules set GROUP="plugdev", which NixOS doesn't define.
+  # Access comes from TAG+="uaccess"; the empty group only quiets udevd.
+  users.groups.plugdev = {};
+
   # Preselected session in ReGreet; the dropdown also offers "gnome".
   services = {
     displayManager.defaultSession = "hyprland";
