@@ -34,10 +34,6 @@
 
     # key mappings
     ../../features/key-mappings/caps-to-ctrl-esc.nix  ];
-  # Experimental Asahi "fairydust" kernel: USB-C DisplayPort alt-mode output.
-  # Built by CI (.github/workflows/asahi-fairydust-kernel.yml) and pushed to
-  # the B2 cache so `switch` does not compile it locally.
-  nixpkgs.overlays = [outputs.overlays.asahi-fairydust];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
