@@ -2,8 +2,8 @@
 --
 -- Layout: workspaces 1-5 belong to the main monitor, 6-10 to the secondary
 -- one. The main monitor is the external display when one is connected and the
--- laptop panel otherwise. Higher workspaces (one per app) stay wherever they
--- were opened.
+-- laptop panel otherwise. Apps with a key of their own live on special
+-- workspaces (special:<app>, see appBinds in hyprland.nix).
 
 wm = {}
 
@@ -13,9 +13,6 @@ local PER_MONITOR = 5
 -- Set when a number key was used while Space was held, so releasing Space
 -- does not also open the launcher.
 local chord = false
--- Workspace -> time its app was last started, to ignore a repeated key press
--- while the app is still opening its window.
-local launched = {}
 
 -- Returns the main and secondary monitor (the same one if only one exists).
 local function monitors()
@@ -88,15 +85,22 @@ function wm.send(n)
   place(n)
 end
 
--- Jump to an app's workspace and start the app there if nothing is open.
-function wm.app(n, cmd)
-  hl.dispatch(hl.dsp.focus({ workspace = n }))
-  local ws = hl.get_workspace(n)
-  if ws and ws.windows > 0 then return end
-  local now = os.time()
-  if launched[n] and now - launched[n] < 10 then return end
-  launched[n] = now
-  hl.exec_cmd(cmd)
+-- Called when a window asks for attention (a link clicked elsewhere opened in
+-- it). misc:focus_on_activate focuses it, except in one case: the window is on
+-- a hidden workspace and a special workspace is open. Hyprland then switches
+-- the workspace underneath but leaves the special workspace and the focus
+-- where they were. Detect that afterwards and focus the window, which also
+-- closes the special workspace.
+function wm.follow(w)
+  local ws = w and w.workspace
+  if not ws or ws.special or ws.visible then return end
+  wm.follow_timer = hl.timer(function()
+    -- Still hidden: the request had no right to take focus (urgent only).
+    local now = w.workspace
+    if not (now and now.visible) then return end
+    if hl.get_active_window() == w then return end
+    hl.dispatch(hl.dsp.focus({ window = w }))
+  end, { timeout = 20, type = "oneshot" })
 end
 
 function wm.launcher_down()

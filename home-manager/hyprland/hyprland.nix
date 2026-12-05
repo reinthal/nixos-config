@@ -14,6 +14,7 @@
   dsp = name: arg: lua "hl.dsp.${name}(${toLua arg})";
   dsp' = name: lua "hl.dsp.${name}()";
   exec = dsp "exec_cmd";
+  toggleSpecial = dsp "workspace.toggle_special";
   # Bind to a Lua helper from wm.lua (wm.*), rendered as a closure.
   call = fn: args: lua "function() wm.${fn}(${lib.concatMapStringsSep ", " toLua args}) end";
   focus = dsp "focus";
@@ -23,13 +24,10 @@
   bind = keys: dispatcher: {_args = [keys dispatcher];};
   bindWith = flags: keys: dispatcher: {_args = [keys dispatcher flags];};
 
-  # Apps with a workspace of their own, in order: the first lives on workspace
-  # `firstAppWorkspace`, the next on the one after, and so on. `key` jumps to
-  # the workspace and starts `cfg.apps.<app>` there if it is empty.
-  # Workspaces 1-5 belong to the main monitor and 6-10 to the secondary one
-  # (see wm.lua).
-  firstAppWorkspace = 11;
-  appBinds = lib.imap0 (i: b: b // {workspace = firstAppWorkspace + i;}) [
+  # Apps with a special workspace of their own (special:<app>). `key` toggles
+  # it over the current workspace; `cfg.apps.<app>` is started the first time
+  # it opens (see the workspace.created handler below).
+  appBinds = [
     {
       key = "H";
       app = "tasks";
@@ -77,11 +75,12 @@
   ];
 in {
   options.local.hyprland = {
-    # App handle -> command that fills its workspace when opened empty (see
-    # appBinds). Hosts override single entries (see home-manager/framebook.nix).
+    # App handle -> command that fills its special workspace when first opened
+    # (see appBinds). Hosts override single entries (see
+    # home-manager/framebook.nix).
     apps = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
-      description = "Apps that own a numbered workspace, keyed by handle.";
+      description = "Apps that own a special workspace, keyed by handle.";
     };
     locker = lib.mkOption {
       type = lib.types.enum ["swaylock" "hyprlock"];
@@ -262,6 +261,13 @@ in {
           render = {
             cm_auto_hdr = 0;
           };
+          # Follow activation requests: a link clicked in one app focuses the
+          # browser it opened in, switching workspace if needed. Only requests
+          # tied to user input count; the rest just mark the window urgent.
+          # wm.follow (wm.lua) covers the case an open special workspace blocks.
+          misc = {
+            focus_on_activate = true;
+          };
         };
 
         curve = {
@@ -307,6 +313,20 @@ in {
                 end'')
             ];
           }
+          # Start an app the first time its special workspace opens.
+          {
+            _args = [
+              "workspace.created"
+              (lua ''
+                function(ws)
+                  local apps = ${toLua cfg.apps}
+                  if not (ws and ws.special and ws.is_empty) then return end
+                  local cmd = apps[(ws.name:gsub("^special:", ""))]
+                  if cmd then hl.exec_cmd(cmd) end
+                end'')
+            ];
+          }
+          {_args = ["window.urgent" (lua "function(w) wm.follow(w) end")];}
           # Put workspaces 1-5 on the main monitor and 6-10 on the secondary
           # one at login and whenever a display is plugged in.
           {_args = ["hyprland.start" (lua "function() wm.arrange_soon() end")];}
@@ -377,7 +397,7 @@ in {
             (bind "SUPER + SHIFT + left" (moveWindow {workspace = "e-1";}))
             (bind "SUPER + SHIFT + right" (moveWindow {workspace = "e+1";}))
           ]
-          ++ (map (b: bind "SUPER + ${b.key}" (call "app" [b.workspace cfg.apps.${b.app}])) appBinds)
+          ++ (map (b: bind "SUPER + ${b.key}" (toggleSpecial b.app)) appBinds)
           ++ (map (i: bind "SUPER + ${toString i}" (call "go" [i])) arr)
           ++ (map (i: bind "SUPER + SHIFT + ${toString i}" (call "send" [i])) arr);
       };

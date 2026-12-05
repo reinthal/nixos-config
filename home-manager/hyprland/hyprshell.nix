@@ -23,8 +23,8 @@
         modifier = "super";
         key = "Tab";
         # All windows, not just the ones on the focused monitor (the default).
+        # Includes the apps on special workspaces (hyprland.nix appBinds).
         filter_by = [];
-        exclude_workspaces = "special:.*";
       };
     };
 
@@ -62,18 +62,8 @@
         box-shadow: 0 0 0 1px #7fbbb3;
       }
 
-      /* Icons only, no window titles. hyprshell has no option for it and GTK
-         CSS has no display: none, so collapse the card's title label. */
-      .client:not(.no-icon) frame > label {
-        font-size: 0.01px;
-        color: transparent;
-        min-height: 0;
-        margin: 0;
-        padding: 0;
-      }
-
-      /* No icon found (patched hyprshell sets .no-icon): show the title
-         instead of a broken image. */
+      /* No icon found (patched hyprshell sets .no-icon): enlarge the title
+         in place of a broken image. */
       .client.no-icon frame > label {
         font-size: 1.1rem;
         padding: 6px 8px 0 8px;

@@ -10,17 +10,17 @@ This document lists all keybindings configured in `hyprland.nix`.
 | `SUPER + Space` | Application launcher (fuzzel), on release |
 | `SUPER + /` | Keybindings menu (searchable) |
 | `SUPER + W` | Open Firefox |
-| `SUPER + H` | Tasks (linear.app): jump to its workspace, start if empty |
-| `SUPER + J` | LLM (claude-desktop): jump to its workspace, start if empty |
-| `SUPER + M` | Slack |
-| `SUPER + N` | Discord |
-| `SUPER + V` | Email (Proton): jump to its workspace, start if empty |
-| `SUPER + C` | Code (VSCodium): jump to its workspace, start if empty |
-| `SUPER + K` | Signal |
-| `SUPER + O` | Obsidian |
-| `SUPER + P` | Vault (vault.reinthal.me): jump to its workspace, start if empty |
-| `SUPER + L` | Toggl: jump to its workspace, start if empty |
-| `SUPER + E` | Calendar (Proton): jump to its workspace, start if empty |
+| `SUPER + H` | Toggle Tasks (linear.app) (special workspace) |
+| `SUPER + J` | Toggle LLM (claude-desktop) (special workspace) |
+| `SUPER + M` | Toggle Slack (special workspace) |
+| `SUPER + N` | Toggle Discord (special workspace) |
+| `SUPER + V` | Toggle Email (Proton) (special workspace) |
+| `SUPER + C` | Toggle Code (VSCodium) (special workspace) |
+| `SUPER + K` | Toggle Signal (special workspace) |
+| `SUPER + O` | Toggle Obsidian (special workspace) |
+| `SUPER + P` | Toggle Vault (vault.reinthal.me) (special workspace) |
+| `SUPER + L` | Toggle Toggl (special workspace) |
+| `SUPER + E` | Toggle Calendar (Proton) (special workspace) |
 
 ## Window Management
 
