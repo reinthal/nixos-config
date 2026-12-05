@@ -49,7 +49,10 @@
     };
 
   slack = withKeyring pkgs.slack;
-  discord = withKeyring pkgs.discord;
+  # pkgs.master: nixpkgs-unstable's discord 1.0.171 fails with "Cannot find
+  # module 'discord_desktop_core'" (NixOS/nixpkgs#587050, fixed by #596428).
+  # Revert to pkgs.discord once nixpkgs-unstable contains that fix.
+  discord = withKeyring pkgs.master.discord;
   proton-mail = withKeyring pkgs.protonmail-desktop;
   proton-pass = withKeyring pkgs.proton-pass;
   # Not in nixpkgs: pkgs/proton-meet.nix (via the `additions` overlay).

@@ -14,5 +14,10 @@
       slacky
       libreoffice-qt6-fresh
     ]
-    ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [pkgs.slack pkgs.discord];
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [
+      pkgs.slack
+      # pkgs.master until nixpkgs-unstable has NixOS/nixpkgs#596428
+      # ("Cannot find module 'discord_desktop_core'" on 1.0.171).
+      pkgs.master.discord
+    ];
 }
