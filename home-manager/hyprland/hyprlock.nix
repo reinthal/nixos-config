@@ -14,33 +14,8 @@ lib.mkIf (config.local.hyprland.locker == "hyprlock") {
 
     background {
         monitor =
-        path = screenshot
-
-        blur_passes = 1
-        blur_size = 7
-        noise = 0.0117
-        contrast = 0.8916
-        brightness = 0.8172
-        vibrancy = 0.1696
-        vibrancy_darkness = 0.0
-    }
-
-    image {
-        monitor =
-        path = ${../../img/red.jpg}
-        size = 700 # lesser side if not 1:1 ratio
-        rounding = -1 # negative values mean circle
-        border_size = 4
-        border_color = rgb(221, 221, 221)
-        rotate = 0 # degrees, counter-clockwise
-        reload_time = -1 # seconds between reloading, 0 to reload with SIGUSR2
-        reload_cmd =  # command to get new path. if empty, old path will be used. don't run "follow" commands like tail -F
-
-        position = 0, 0
-        halign = center
-        valign = center
-
-        shadow_size = 10
+        path = ${../../img/nixos.png}
+        blur_passes = 0
     }
 
     label {

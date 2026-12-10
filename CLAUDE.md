@@ -126,6 +126,41 @@ Run with: `nix run nixpkgs#home-manager -- switch --flake .#kog@cli-aarch64 --im
 - Example: signing key in `~/.config` allows user to sign malicious packages as trusted
 - Always enforce single source of truth for root operations
 
+### Vulnerability Check for New Packages
+
+Whenever a package is added to any config (system packages, home-manager,
+`pkgs/`, overlays, a new `programs.*`/`services.*` that pulls one in), scan
+that package with vulnix **without** the whitelist, so already-accepted CVEs
+are visible too, and decide from the result whether it should be added:
+
+```sh
+p=$(nix build .#nixosConfigurations.<host>.pkgs.<pkg> --no-link --print-out-paths | head -1)
+nix run nixpkgs#vulnix -- --closure --json "$p" \
+  | jq -r '.[] | "\(.name) \([.cvssv3_basescore[.affected_by[]]] | max // 0) \(.affected_by | join(","))"'
+```
+
+(Exit code 2 just means findings. For home-manager-only or Darwin packages use
+the matching `pkgs` set; for a custom package build `pkgs.local-pkgs.<name>`.)
+
+- Look at what the new package itself adds, not what the closure shares with
+  the system already (glibc etc.).
+- Check each finding above CVSS 8 against its NVD record: vulnix matches on
+  package name only, so many are false positives for unrelated software.
+- State the decision and the reason: add, add with a `vulnix-whitelist.toml`
+  entry (false positive, or accepted with the reason written in the comment),
+  or do not add / propose an alternative. Ask before whitelisting a true
+  positive as accepted.
+
+**Commits made outside the session:** at the start of a session, check
+`git log` for commits made since the last reviewed one (the hash is kept in
+memory as `vulnix-last-reviewed-commit`). If any of them add packages, run the
+same check on those packages, report the findings, and update the stored hash.
+Do this before starting on the requested task, but do not block on it.
+
+The weekly CI scan (`.github/workflows/vulnix.yml`, `scripts/vulnix-scan.sh`)
+covers the whole framebook closure with the whitelist applied; this check is
+the per-package gate before something gets in.
+
 ### Pinned Inputs
 
 Some flake inputs are deliberately held back from `nix flake update` because

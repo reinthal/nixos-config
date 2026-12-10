@@ -63,8 +63,9 @@ echo "### vulnix: $label ($(jq length "$tmp/vulnix.json") affected packages)"
 echo
 echo "| Max CVSS | Package | CVEs |"
 echo "|---:|---|---|"
+# cvssv3_basescore also lists whitelisted CVEs; score the open ones only.
 jq -r '
-  map(. + {max: ([.cvssv3_basescore[]?] | max // 0)})
+  map(. + {max: ([.cvssv3_basescore[.affected_by[]]] | max // 0)})
   | sort_by(-.max)[]
   | "| \(.max) | \(.name) | \(.affected_by | join(", ")) |"
 ' "$tmp/vulnix.json"
