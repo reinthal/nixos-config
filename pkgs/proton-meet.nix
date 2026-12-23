@@ -11,6 +11,7 @@
   dpkg,
   makeWrapper,
   asar,
+  jq,
   pkgs,
 }: let
   pin = lib.importJSON ./proton-meet.json;
@@ -31,6 +32,7 @@ in
       dpkg
       makeWrapper
       asar
+      jq
     ];
 
     dontConfigure = true;
@@ -38,10 +40,12 @@ in
 
     # process.resourcesPath would point into nixpkgs' electron; the app loads
     # loading.html / error-network.html from there. Hardcode our copy.
+    # The main bundle's name comes from package.json (index.js up to 1.0.14,
+    # index.cjs since 1.0.15).
     preInstall = ''
       asar extract usr/lib/proton-meet/resources/app.asar tmp
       rm usr/lib/proton-meet/resources/app.asar
-      substituteInPlace tmp/.webpack/main/index.js \
+      substituteInPlace "tmp/$(jq -r .main tmp/package.json)" \
         --replace-fail "process.resourcesPath" "'$out/share/proton-meet'"
       asar pack tmp/ usr/lib/proton-meet/resources/app.asar
       rm -rf tmp
