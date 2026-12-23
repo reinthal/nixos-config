@@ -18,6 +18,12 @@ name: Update flake inputs
 # and push. (No inputs are pinned today.) A pin needed for a reason OTHER than a
 # build break would NOT be caught here, since the closure still builds.
 #
+# Pushes during the run: the build takes over an hour, and the commit is only
+# valid for the `flaked` head that was built. If `flaked` moved in the
+# meantime, nothing is committed and the workflow re-dispatches itself once
+# (input `retried`) to rebuild on the new head; the closures pushed by the
+# first run keep that second build short.
+#
 # Note: the push to `flaked` uses GITHUB_TOKEN, so it does not itself trigger
 # other workflows (e.g. asahi-fairydust-kernel). Run those by hand
 # (workflow_dispatch) or a later human push if a lock bump needs them.
@@ -31,6 +37,11 @@ on:
   schedule:
     - cron: "0 4 * * *" # daily 04:00 UTC
   workflow_dispatch:
+    inputs:
+      retried:
+        description: "Set by the workflow when it re-dispatches itself; leave off"
+        type: boolean
+        default: false
 
 concurrency:
   group: update-flake
@@ -38,6 +49,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write # re-dispatch this workflow when flaked moved during the build
 
 env:
   CACHE_URL: "s3://reinthal-nix-store?endpoint=s3.eu-central-003.backblazeb2.com&scheme=https&region=eu-central-003"
@@ -144,12 +156,28 @@ jobs:
         # makes the commit fail if flaked moved since checkout.
         env:
           GH_TOKEN: ${{ github.token }}
+          RETRIED: ${{ inputs.retried || false }}
         run: |
           set -euo pipefail
           ext=home-manager/gui/chromium-extensions.json
           meet=pkgs/proton-meet.json
           if git diff --quiet -- flake.lock "$ext" "$meet"; then
             echo "flake.lock, $ext and $meet unchanged; nothing to commit"
+            exit 0
+          fi
+          # The build above only vouches for the head we checked out. If
+          # someone pushed to flaked meanwhile, start over on the new head
+          # instead of committing an untested combination (or just failing).
+          built=$(git rev-parse HEAD)
+          remote=$(git ls-remote origin refs/heads/flaked | cut -f1)
+          if [ "$remote" != "$built" ]; then
+            msg="flaked moved from ${built:0:7} to ${remote:0:7} during the build; nothing committed"
+            if [ "$RETRIED" = true ]; then
+              echo "::error::$msg, and this run was already a retry. Run the workflow again by hand."
+              exit 1
+            fi
+            echo "::warning::$msg. Re-dispatching on the new head."
+            gh workflow run update-flake.yml --ref flaked -f retried=true
             exit 0
           fi
           # Only include files that changed; headline says what moved.
