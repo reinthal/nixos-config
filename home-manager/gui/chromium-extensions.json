@@ -16,13 +16,13 @@
   },
   "ddkjiahejlhfcafbddmgiahcphecmpfh": {
     "name": "uBlock Origin Lite",
-    "version": "2026.1127.1828",
-    "hash": "sha256-Mve9eESxhDKRc4Wqn7Y5iH7z8KjJwJTkFdizTHhks/E="
+    "version": "2026.1223.54",
+    "hash": "sha256-8/nnN9nbf54QOsAQ069g4qv7LZ6OwEkXcH1JzDT7w8w="
   },
   "eimadpbcbfnmbkopoojfekhnkhdbieeh": {
     "name": "Dark Reader",
-    "version": "4.9.135",
-    "hash": "sha256-C3hXrpL9Ouq0KSu3VaoPEI3mtovBLxjQyH/nV83UCp0="
+    "version": "4.9.138",
+    "hash": "sha256-f9fJvXjXpL/3iAdYoReXYbhUxti7BSxMemM+MYNuR3A="
   },
   "mnjggcdmjocbbbhaepdhchncahnbgone": {
     "name": "SponsorBlock",
@@ -31,17 +31,17 @@
   },
   "nngceckbapebfimnlniiiahkandclblb": {
     "name": "Bitwarden",
-    "version": "2026.11.0",
-    "hash": "sha256-W7/EQcarOCqGd7EzrqP8P/K67XzP5usbFhcbQpiTc/I="
+    "version": "2026.11.2",
+    "hash": "sha256-1qRWIrv8dIMds5dUNfT/51vdvz7dDHlFOwGGhmgZvOc="
   },
   "fcoeoabgfenejglbffodgkkbkcdhcgfn": {
     "name": "Claude",
-    "version": "1.0.110",
-    "hash": "sha256-Ho0hQ4cMMnY5xyLzDOTg9ckAdshGVwebmVU7ZFb+qwQ="
+    "version": "1.0.122",
+    "hash": "sha256-ISApznVDJohwvsmcKOE7ukgunqYiYVfDNWsn/6b0UZo="
   },
   "mahgnmmldchnmmdfkfcoindpgkadhhhc": {
     "name": "ElevenReader",
-    "version": "2.2.0",
-    "hash": "sha256-T6rm8yMSjnnwD0Vjtb+NKQ0U80ImcBDLli6DqXh3zNE="
+    "version": "2.3.0",
+    "hash": "sha256-RD57W93WMonKFt+ADqOljsV0giHt/zg+RxdyeFGkB/g="
   }
 }
