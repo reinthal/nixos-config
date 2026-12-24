@@ -36,12 +36,12 @@
   },
   "fcoeoabgfenejglbffodgkkbkcdhcgfn": {
     "name": "Claude",
-    "version": "1.0.122",
-    "hash": "sha256-ISApznVDJohwvsmcKOE7ukgunqYiYVfDNWsn/6b0UZo="
+    "version": "1.0.123",
+    "hash": "sha256-TXPCB96NFe5uCE3KiUSNtJSzndRjDT/UYZWGxlRhMyE="
   },
   "mahgnmmldchnmmdfkfcoindpgkadhhhc": {
     "name": "ElevenReader",
-    "version": "2.3.0",
-    "hash": "sha256-RD57W93WMonKFt+ADqOljsV0giHt/zg+RxdyeFGkB/g="
+    "version": "2.3.1",
+    "hash": "sha256-w3dmgph7nHN4XXAMIaFv8dXLMApSChS9nctEHKTtSes="
   }
 }
