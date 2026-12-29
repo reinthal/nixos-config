@@ -7,6 +7,20 @@
 # login.
 {pkgs, ...}: {
   services.desktopManager.gnome.enable = true;
+  # Remote desktop server; GNOME turns it on by default. Pulls in FreeRDP.
+  services.gnome.gnome-remote-desktop.enable = false;
+  # GNOME Settings only needs the server's settings schemas, but would keep the
+  # whole package (and FreeRDP) installed. Give it a copy with just the schemas.
+  nixpkgs.overlays = [
+    (final: prev: {
+      gnome-control-center = prev.gnome-control-center.override {
+        gnome-remote-desktop = final.runCommand "gnome-remote-desktop-schemas" {} ''
+          mkdir -p $out/share
+          cp -r ${prev.gnome-remote-desktop}/share/gsettings-schemas $out/share/
+        '';
+      };
+    })
+  ];
 
   # GNOME keeps its settings in dconf.
   programs.dconf.enable = true;
@@ -19,5 +33,6 @@
     epiphany
     gnome-music
     showtime
+    gnome-connections # remote desktop client, pulls in FreeRDP
   ];
 }
