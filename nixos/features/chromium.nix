@@ -1,11 +1,14 @@
-# System policy for Google Chrome: extensions, telemetry and DNS. The browser
-# itself is installed per user, in home-manager/gui/chrome.nix.
+# System policy for Chromium: extensions, telemetry and DNS. The browser itself
+# is installed per user, in home-manager/gui/base.nix.
 #
-# On Linux, Chrome takes extensions only from system-managed directories and
-# policies, so home-manager can't install them. This writes a policy to
-# /etc/opt/chrome/policies/managed; Chrome downloads the extensions from the Web
-# Store and keeps them updated. "normal_installed" means you can still turn one
-# off in the browser. To add one, use the id from its Web Store URL.
+# Chromium downloads the extensions from the Web Store and keeps them updated. To
+# add one, use the id from its Web Store URL.
+#
+# "force_installed" means the browser can't turn an extension off; remove it here
+# instead. It is what keeps the extensions' data (Bitwarden login, Mailvelope
+# keys, settings) from the ungoogled-chromium profile. "normal_installed" would
+# allow turning them off, but on the first start after that change Chromium
+# deletes every extension together with its data. Export what you need first.
 {lib, ...}: let
   extensions = {
     mailvelope = "kajibbejlbohfaggdiogboambcijhkke";
@@ -26,7 +29,7 @@ in {
       ExtensionSettings =
         lib.mapAttrs' (_: id:
           lib.nameValuePair id {
-            installation_mode = "normal_installed";
+            installation_mode = "force_installed";
             update_url = "https://clients2.google.com/service/update2/crx";
           })
         extensions;
@@ -34,7 +37,7 @@ in {
       # Always use the system's DNS resolver, so blocking there works.
       DnsOverHttpsMode = "off";
 
-      # Telemetry. These lock the matching switches in Chrome's settings.
+      # Telemetry. These lock the matching switches in Chromium's settings.
       #
       # No usage statistics or crash reports. This also skips the first-run
       # dialog, which offers them and "make Chrome the default" pre-ticked.

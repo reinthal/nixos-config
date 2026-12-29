@@ -15,7 +15,7 @@
       networkmanagerapplet
       keepassxc
       mpv
-      # gpgme-json: native-messaging host so Mailvelope talks to gpg.
+      # gpgme-json: native-messaging host so Mailvelope (Chromium) talks to gpg.
       # Binary lives in the `dev` output, not `out`.
       gpgme.dev
     ]
@@ -28,6 +28,9 @@ in {
     ./browser.nix
   ];
   programs = {
+    # Extensions and settings come from a system policy:
+    # nixos/features/chromium.nix.
+    chromium.enable = true;
     ghostty = {
       enable = true;
       enableZshIntegration = true;
@@ -35,5 +38,19 @@ in {
   };
 
   home.packages = desktop-apps;
-  xdg.enable = true;
+  xdg = {
+    enable = true;
+    # Native-messaging host so Mailvelope (Chromium) drives gpg via gpgme-json.
+    # drduh YubiKey-Guide: gpgmejson.json. Path points at the nix store binary.
+    # https://drduh.github.io/YubiKey-Guide/#mailvelope
+    configFile."chromium/NativeMessagingHosts/gpgmejson.json".text = builtins.toJSON {
+      name = "gpgmejson";
+      description = "Integration with GnuPG";
+      path = "${pkgs.gpgme.dev}/bin/gpgme-json";
+      type = "stdio";
+      allowed_origins = [
+        "chrome-extension://kajibbejlbohfaggdiogboambcijhkke/"
+      ];
+    };
+  };
 }

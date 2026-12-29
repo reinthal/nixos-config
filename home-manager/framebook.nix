@@ -4,7 +4,6 @@
 #   - native clients instead of PWAs / third-party clients:
 #     Slack, Discord, Proton Mail (+ Calendar), Proton Pass, Proton VPN,
 #     Proton Authenticator, Proton Meet
-#   - no Chrome: the web app shortcuts open in Firefox
 #   - no LibreOffice
 #   - gpg-agent comes from home-manager (drduh setup, ./gpg/agent.nix)
 #   - hyprlock with fingerprint unlock + hypridle auto-lock
@@ -58,13 +57,6 @@
   proton-pass = withKeyring pkgs.proton-pass;
   # Not in nixpkgs: pkgs/proton-meet.nix (via the `additions` overlay).
   proton-meet = withKeyring pkgs.local-pkgs.proton-meet;
-
-  # Opens a site in an app window of the normal Firefox profile: no tabs, and
-  # the logins and extensions are the ones you already have. These are Firefox's
-  # own web apps, switched on in nixos/hosts/framebook. The id "shortcut" does
-  # not exist, so Firefox finds the app by hostname and creates it the first
-  # time. It always opens the front page of the site; a path would be ignored.
-  webApp = host: "firefox -taskbar-tab shortcut -new-window https://${host} -container 0";
 
   # Idle-suspend only on battery. On AC the machine stays awake so the overnight
   # nixos-upgrade timer (system.autoUpgrade, daily) can run. Scans every
@@ -130,16 +122,7 @@ in {
     pkgs.proton-authenticator
   ];
 
-  # Lets Mailvelope in Firefox drive gpg; ./gui/chrome.nix has the Chrome one.
-  programs.firefox.nativeMessagingHosts = [
-    (pkgs.writeTextDir "lib/mozilla/native-messaging-hosts/gpgmejson.json" (builtins.toJSON {
-      name = "gpgmejson";
-      description = "Integration with GnuPG";
-      path = "${pkgs.gpgme.dev}/bin/gpgme-json";
-      type = "stdio";
-      allowed_extensions = ["jid1-AQqSMBYb0a8ADg@jetpack"];
-    }))
-  ];
+  programs.chromium.commandLineArgs = [passwordStoreFlag];
 
   local.hyprland = {
     apps = {
@@ -148,9 +131,6 @@ in {
       # Proton Mail desktop also contains Calendar (switch from the app).
       email = "proton-mail";
       calendar = "proton-mail";
-      tasks = webApp "linear.app";
-      toggl = webApp "track.toggl.com";
-      vault = webApp "vault.reinthal.me";
     };
     locker = "hyprlock";
   };

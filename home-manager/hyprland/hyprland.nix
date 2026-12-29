@@ -102,16 +102,16 @@ in {
     );
 
     local.hyprland.apps = lib.mapAttrs (_: lib.mkDefault) {
-      tasks = "google-chrome-stable --app=https://linear.app/reinthal/team/REI/active";
+      tasks = "chromium --app=https://linear.app/reinthal/team/REI/active";
       llm = "claude-desktop";
-      toggl = "google-chrome-stable --app=https://track.toggl.com/timer";
+      toggl = "chromium --app=https://track.toggl.com/timer";
       slack = "slacky";
       discord = "vesktop";
-      email = "google-chrome-stable --app=https://mail.proton.me/";
+      email = "chromium --app=https://mail.proton.me/";
       signal-desktop = "signal-desktop";
       obsidian = "obsidian";
-      vault = "google-chrome-stable --app=https://vault.reinthal.me";
-      calendar = "google-chrome-stable --app=https://calendar.proton.me/u/0/";
+      vault = "chromium --app=https://vault.reinthal.me";
+      calendar = "chromium --app=https://calendar.proton.me/u/0/";
     };
 
     home.packages =

@@ -154,9 +154,6 @@
     ssh.startAgent = false;
     firefox = {
       enable = true;
-      # Web apps in a window of their own, for the shortcuts in
-      # home-manager/framebook.nix. Experimental, so off by default.
-      preferences."browser.taskbarTabs.enabled" = true;
       # Always use the system's DNS resolver, so blocking there works.
       policies.DNSOverHTTPS = {
         Enabled = false;
