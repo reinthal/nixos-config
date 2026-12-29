@@ -1,5 +1,5 @@
-# System policy for Google Chrome: extensions and telemetry. The browser itself
-# is installed per user, in home-manager/gui/base.nix.
+# System policy for Google Chrome: extensions, telemetry and DNS. The browser
+# itself is installed per user, in home-manager/gui/base.nix.
 #
 # On Linux, Chrome takes extensions only from system-managed directories and
 # policies, so home-manager can't install them. This writes a policy to
@@ -30,9 +30,26 @@ in {
             update_url = "https://clients2.google.com/service/update2/crx";
           })
         extensions;
+
+      # Always use the system's DNS resolver, so blocking there works.
+      DnsOverHttpsMode = "off";
+
+      # Telemetry. These lock the matching switches in Chrome's settings.
+      #
       # No usage statistics or crash reports. This also skips the first-run
       # dialog, which offers them and "make Chrome the default" pre-ticked.
       MetricsReportingEnabled = false;
+      # URLs of visited pages ("Make searches and browsing better").
+      UrlKeyedAnonymizedDataCollectionEnabled = false;
+      # Reports about failed connections to Google's own sites.
+      DomainReliabilityAllowed = false;
+      # What you type in the address bar, sent for search suggestions.
+      # Suggestions from history and bookmarks still work.
+      SearchSuggestEnabled = false;
+      # Text you type, sent to Google's spell checker. The local one still works.
+      SpellCheckServiceEnabled = false;
+      # Connection logs from calls in Google Meet.
+      WebRtcEventLogCollectionAllowed = false;
     };
   };
 }
