@@ -9,15 +9,12 @@
   services.desktopManager.gnome.enable = true;
   # Remote desktop server; GNOME turns it on by default. Pulls in FreeRDP.
   services.gnome.gnome-remote-desktop.enable = false;
-  # GNOME Settings only needs the server's settings schemas, but would keep the
-  # whole package (and FreeRDP) installed. Give it a copy with just the schemas.
+  # GNOME Settings has the server as an optional input and would keep it (and
+  # FreeRDP) installed, so build it without.
   nixpkgs.overlays = [
-    (final: prev: {
+    (_final: prev: {
       gnome-control-center = prev.gnome-control-center.override {
-        gnome-remote-desktop = final.runCommand "gnome-remote-desktop-schemas" {} ''
-          mkdir -p $out/share
-          cp -r ${prev.gnome-remote-desktop}/share/gsettings-schemas $out/share/
-        '';
+        gnome-remote-desktop = null;
       };
     })
   ];
