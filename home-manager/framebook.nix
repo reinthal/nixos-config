@@ -122,7 +122,7 @@ in {
     pkgs.proton-authenticator
   ];
 
-  programs.chromium.commandLineArgs = [passwordStoreFlag];
+  programs.google-chrome.commandLineArgs = [passwordStoreFlag];
 
   local.hyprland = {
     apps = {

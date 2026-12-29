@@ -15,7 +15,7 @@
       networkmanagerapplet
       keepassxc
       mpv
-      # gpgme-json: native-messaging host so Mailvelope (Chromium) talks to gpg.
+      # gpgme-json: native-messaging host so Mailvelope (Chrome) talks to gpg.
       # Binary lives in the `dev` output, not `out`.
       gpgme.dev
     ]
@@ -46,28 +46,9 @@ in {
     ./browser.nix
   ];
   programs = {
-    chromium = {
+    google-chrome = {
+      # Extensions come from a system policy: nixos/features/chrome.nix.
       enable = true;
-      package = pkgs.ungoogled-chromium;
-      # ungoogled-chromium ignores Web Store update URLs, so each extension is
-      # a pinned CRX (fetched from the Web Store) installed via `crxPath`.
-      # Pins live in ./chromium-extensions.json; they don't auto-update in the
-      # browser. Bump with scripts/update-chromium-extensions.sh (also run
-      # daily by .github/workflows/update-flake.yml). To add one, add
-      # `"<id>": {"name": "..."}` to the JSON and run the script.
-      extensions =
-        lib.mapAttrsToList (id: ext: {
-          inherit id;
-          inherit (ext) version;
-          crxPath = pkgs.fetchurl {
-            name = "${id}-${ext.version}.crx";
-            # Always serves the newest version; the pinned hash catches drift
-            # (and the B2 cache keeps the pinned file substitutable).
-            url = "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=${pkgs.ungoogled-chromium.version}&acceptformat=crx3&x=id%3D${id}%26uc";
-            inherit (ext) hash;
-          };
-        })
-        (lib.importJSON ./chromium-extensions.json);
     };
     ghostty = {
       enable = true;
@@ -95,10 +76,10 @@ in {
   home.packages = desktop-apps;
   xdg = {
     enable = true;
-    # Native-messaging host so Mailvelope (Chromium) drives gpg via gpgme-json.
+    # Native-messaging host so Mailvelope (Chrome) drives gpg via gpgme-json.
     # drduh YubiKey-Guide: gpgmejson.json. Path points at the nix store binary.
     # https://drduh.github.io/YubiKey-Guide/#mailvelope
-    configFile."chromium/NativeMessagingHosts/gpgmejson.json".text = builtins.toJSON {
+    configFile."google-chrome/NativeMessagingHosts/gpgmejson.json".text = builtins.toJSON {
       name = "gpgmejson";
       description = "Integration with GnuPG";
       path = "${pkgs.gpgme.dev}/bin/gpgme-json";
