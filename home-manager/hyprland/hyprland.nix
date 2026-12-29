@@ -61,10 +61,6 @@
       app = "calendar";
     }
     {
-      key = "C";
-      app = "code";
-    }
-    {
       key = "O";
       app = "obsidian";
     }
@@ -112,7 +108,6 @@ in {
       slack = "slacky";
       discord = "vesktop";
       email = "google-chrome-stable --app=https://mail.proton.me/";
-      code = "codium";
       signal-desktop = "signal-desktop";
       obsidian = "obsidian";
       vault = "google-chrome-stable --app=https://vault.reinthal.me";

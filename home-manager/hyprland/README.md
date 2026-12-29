@@ -15,7 +15,6 @@ This document lists all keybindings configured in `hyprland.nix`.
 | `SUPER + M` | Toggle Slack (special workspace) |
 | `SUPER + N` | Toggle Discord (special workspace) |
 | `SUPER + V` | Toggle Email (Proton) (special workspace) |
-| `SUPER + C` | Toggle Code (VSCodium) (special workspace) |
 | `SUPER + K` | Toggle Signal (special workspace) |
 | `SUPER + O` | Toggle Obsidian (special workspace) |
 | `SUPER + P` | Toggle Vault (vault.reinthal.me) (special workspace) |
