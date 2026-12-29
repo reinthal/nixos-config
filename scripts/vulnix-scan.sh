@@ -50,16 +50,50 @@ fi
 wl=()
 [[ -f "$REPO_DIR/vulnix-whitelist.toml" ]] && wl=(--whitelist "$REPO_DIR/vulnix-whitelist.toml")
 
-nix run nixpkgs#vulnix -- --closure --json "${wl[@]}" "$target" > "$tmp/vulnix.json"
-rc=$?
-if [[ $rc -ne 0 && $rc -ne 2 ]]; then
-  echo "vulnix exited with $rc" >&2
-  exit "$rc"
-fi
+# vulnix fetches the NVD feeds with a 10 s timeout and no retry, so one slow
+# response from nvd.nist.gov aborts the scan. Retry with a growing pause.
+# It exits 2 both for findings and for some internal errors; only a run that
+# printed a JSON list counts as a scan.
+attempts=5
+for ((i = 1; i <= attempts; i++)); do
+  nix run nixpkgs#vulnix -- --closure --json "${wl[@]}" "$target" > "$tmp/vulnix.json"
+  rc=$?
+  if [[ $rc -eq 0 || $rc -eq 2 ]] && jq -e 'type == "array"' "$tmp/vulnix.json" > /dev/null 2>&1; then
+    break
+  fi
+  echo "vulnix attempt $i/$attempts failed (exit code $rc)" >&2
+  if ((i == attempts)); then
+    exit 1
+  fi
+  sleep $((i * 30))
+done
+
+# vulnix skips CVEs whose number is in the name of an applied patch, but it reads
+# only the `patches` environment variable. Most of nixpkgs now builds with
+# __structuredAttrs, where that variable is empty, so patched CVEs show up as
+# open. Read the patch list from the derivation and apply the same rule here:
+# matching CVEs move from "affected_by" to "patched".
+patched='{}'
+while read -r drv; do
+  cves=$(nix derivation show "$drv" 2> /dev/null |
+    jq -r '[.. | objects | .patches?, (.__json? // empty | fromjson | .patches?)] | tostring' |
+    grep -oiE 'CVE-[0-9]{4}-[0-9]+' | tr '[:lower:]' '[:upper:]' | sort -u | jq -R . | jq -sc .)
+  patched=$(jq -c --arg d "$drv" --argjson c "${cves:-[]}" '.[$d] = $c' <<< "$patched")
+done < <(jq -r '.[].derivation // empty' "$tmp/vulnix.json")
+jq --argjson p "$patched" '
+  map(($p[.derivation // ""] // []) as $fixed
+    | .patched = [.affected_by[] | select(IN($fixed[]))]
+    | .affected_by -= $fixed)' "$tmp/vulnix.json" > "$tmp/all.json"
+jq 'map(select(.affected_by != []))' "$tmp/all.json" > "$tmp/vulnix.json"
+[[ $(jq length "$tmp/vulnix.json") -eq 0 ]] && rc=0
 
 [[ -n "$json_out" ]] && cp "$tmp/vulnix.json" "$json_out"
 
 echo "### vulnix: $label ($(jq length "$tmp/vulnix.json") affected packages)"
+echo
+echo "Left out, patched in nixpkgs: $(jq -r '
+  [.[] | select(.patched != []) | "\(.name) (\(.patched | length))"]
+  | if . == [] then "none" else join(", ") end' "$tmp/all.json")"
 echo
 echo "| Max CVSS | Package | CVEs |"
 echo "|---:|---|---|"

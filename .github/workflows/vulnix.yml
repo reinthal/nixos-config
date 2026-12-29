@@ -57,7 +57,7 @@ jobs:
           sudo docker image prune --all --force || true
           df -h /
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Nix
         uses: cachix/install-nix-action@v31
@@ -70,13 +70,16 @@ jobs:
       - name: Restore NVD feed cache
         # vulnix downloads and parses the yearly NVD feeds on first run; keep
         # the parsed DB between runs and let vulnix refresh it incrementally.
-        uses: actions/cache@v4
+        # Saved in its own step below: plain actions/cache only saves when the
+        # job succeeds, so a run with findings never stored it.
+        uses: actions/cache/restore@v5
         with:
           path: ~/.cache/vulnix
           key: vulnix-nvd-${{ github.run_id }}
           restore-keys: vulnix-nvd-
 
       - name: Run vulnix
+        id: scan
         # Same script as locally. It builds the system (normally substituted
         # from B2, which update-flake.yml pushes to), scans its runtime closure
         # and prints a markdown table.
@@ -91,6 +94,7 @@ jobs:
             echo "::error::vulnix scan exited with $rc"
             exit "$rc"
           fi
+          echo "scanned=true" >> "$GITHUB_OUTPUT"
           [ "$rc" -eq 0 ] && exit 0
           # cvssv3_basescore also lists whitelisted CVEs; score the open ones only.
           high=$(jq -r --argjson t "$CVSS_FAIL_ABOVE" '
@@ -103,7 +107,15 @@ jobs:
         env:
           CVSS_FAIL_ABOVE: 8
 
-      - uses: actions/upload-artifact@v4
+      - name: Save NVD feed cache
+        # Also when the scan found something and the job is red.
+        if: always() && steps.scan.outputs.scanned == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/vulnix
+          key: vulnix-nvd-${{ github.run_id }}
+
+      - uses: actions/upload-artifact@v6
         if: always() && hashFiles('vulnix.json') != ''
         with:
           name: vulnix-framebook
