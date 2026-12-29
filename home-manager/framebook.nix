@@ -116,7 +116,9 @@ in {
     proton-mail
     proton-pass
     proton-meet
-    pkgs.proton-vpn
+    # pkgs.master: proton-vpn 4.22.0 fails nixpkgs-unstable's new Python
+    # metadata check. Fixed on master; see README "Temporary workarounds".
+    pkgs.master.proton-vpn
     pkgs.proton-authenticator
   ];
 

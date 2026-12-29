@@ -54,7 +54,7 @@ jobs:
           sudo docker image prune --all --force || true
           df -h /
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Nix
         uses: cachix/install-nix-action@v31
@@ -177,7 +177,7 @@ jobs:
             du -sh kernel-nar
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure() && steps.cached.outputs.hit != 'true' && hashFiles('kernel-nar/nix-cache-info') != ''
         with:
           name: linux-asahi-fairydust-nar

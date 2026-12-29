@@ -50,12 +50,26 @@ fi
 wl=()
 [[ -f "$REPO_DIR/vulnix-whitelist.toml" ]] && wl=(--whitelist "$REPO_DIR/vulnix-whitelist.toml")
 
-nix run nixpkgs#vulnix -- --closure --json "${wl[@]}" "$target" > "$tmp/vulnix.json"
-rc=$?
-if [[ $rc -ne 0 && $rc -ne 2 ]]; then
-  echo "vulnix exited with $rc" >&2
-  exit "$rc"
-fi
+# vulnix fetches the NVD feeds with a 10 s timeout and no retry, so one slow
+# response from nvd.nist.gov aborts the scan. Retry with a growing pause.
+# It exits 2 both for findings and for some internal errors; only a run that
+# printed a JSON list counts as a scan.
+#
+# This runs the flake's own vulnix (pkgs/vulnix.nix), because the one in nixpkgs
+# reports CVEs that nixpkgs has patched.
+attempts=5
+for ((i = 1; i <= attempts; i++)); do
+  nix run "$REPO_DIR#vulnix" -- --closure --json "${wl[@]}" "$target" > "$tmp/vulnix.json"
+  rc=$?
+  if [[ $rc -eq 0 || $rc -eq 2 ]] && jq -e 'type == "array"' "$tmp/vulnix.json" > /dev/null 2>&1; then
+    break
+  fi
+  echo "vulnix attempt $i/$attempts failed (exit code $rc)" >&2
+  if ((i == attempts)); then
+    exit 1
+  fi
+  sleep $((i * 30))
+done
 
 [[ -n "$json_out" ]] && cp "$tmp/vulnix.json" "$json_out"
 

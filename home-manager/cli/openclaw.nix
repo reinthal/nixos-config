@@ -81,7 +81,7 @@ in {
       ++ [
         pkgs.unstable.codex
         pkgs.unstable.claude-code
-        pkgs.unstable.devenv
+        pkgs.master.devenv # see README "Temporary workarounds"
       ];
     sessionPath = [
       "/home/linuxbrew/.linuxbrew/bin"
