@@ -15,6 +15,7 @@
 
     ../../features/apps/podman.nix
     ../../features/desktop
+    ../../features/chrome.nix
     ../../features/sops.nix
     ../../features/nas.nix
     ../../features/apps/wlots-client.nix

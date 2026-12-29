@@ -1,5 +1,5 @@
 # System policy for Google Chrome: extensions, telemetry and DNS. The browser
-# itself is installed per user, in home-manager/gui/base.nix.
+# itself is installed per user, in home-manager/gui/chrome.nix.
 #
 # On Linux, Chrome takes extensions only from system-managed directories and
 # policies, so home-manager can't install them. This writes a policy to

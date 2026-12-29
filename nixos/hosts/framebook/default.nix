@@ -152,7 +152,17 @@
     # Installs hyprlock and its PAM service (fprint config: fingerprint.nix).
     hyprlock.enable = true;
     ssh.startAgent = false;
-    firefox.enable = true;
+    firefox = {
+      enable = true;
+      # Web apps in a window of their own, for the shortcuts in
+      # home-manager/framebook.nix. Experimental, so off by default.
+      preferences."browser.taskbarTabs.enabled" = true;
+      # Always use the system's DNS resolver, so blocking there works.
+      policies.DNSOverHTTPS = {
+        Enabled = false;
+        Locked = true;
+      };
+    };
     zsh.enable = true;
     nix-ld.enable = true;
   };

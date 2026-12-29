@@ -1,4 +1,4 @@
-# GUI for the shared hosts (workstation, build, nixbook): base apps plus
+# GUI for the shared hosts (workstation, build, nixbook): base apps plus Chrome,
 # PWA/third-party chat clients and LibreOffice. framebook uses
 # ../framebook.nix with native clients instead.
 {
@@ -6,7 +6,10 @@
   pkgs,
   ...
 }: {
-  imports = [./base.nix];
+  imports = [
+    ./base.nix
+    ./chrome.nix
+  ];
 
   home.packages = with pkgs;
     [
