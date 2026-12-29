@@ -30,6 +30,7 @@ on:
     paths:
       - vulnix-whitelist.toml
       - scripts/vulnix-scan.sh
+      - pkgs/vulnix*
       - .github/workflows/vulnix.yml
   workflow_dispatch:
 
