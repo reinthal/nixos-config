@@ -27,7 +27,6 @@
           "SUPER + M|Toggle Slack|Applications"
           "SUPER + N|Toggle Discord|Applications"
           "SUPER + V|Toggle Email (Proton)|Applications"
-          "SUPER + C|Toggle Code (VSCodium)|Applications"
           "SUPER + K|Toggle Signal|Applications"
           "SUPER + O|Toggle Obsidian|Applications"
           "SUPER + P|Toggle Vault (vault.reinthal.me)|Applications"

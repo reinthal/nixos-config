@@ -5,6 +5,7 @@
 }: {
   imports = [
     ../regreet.nix
+    ../chromium.nix
   ];
   services = {
     xserver.enable = true;

@@ -9,7 +9,6 @@ shell-dependencies = with pkgs; [
     brightnessctl
     awww
     slurp
-    wf-recorder
     wl-clipboard
     wayshot
     swappy

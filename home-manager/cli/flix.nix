@@ -14,7 +14,11 @@
       fd
       sops
       tree
-      neovim
+      # vi is git's fallback editor when EDITOR is unset
+      (neovim.override {
+        viAlias = true;
+        vimAlias = true;
+      })
       jq
       tree
       curl

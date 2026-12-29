@@ -7,7 +7,6 @@
         tree
         wget
         curl
-        vim
         htop
         inetutils
         btop

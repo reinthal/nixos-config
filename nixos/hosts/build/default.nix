@@ -16,6 +16,7 @@
     ../../features/cli/default.nix
     # enable various features
     ../../features/sound.nix
+    ../../features/chromium.nix
     # key mappings
     # modules
     outputs.nixosModules.dual-function-keys

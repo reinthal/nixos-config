@@ -7,6 +7,17 @@
 # login.
 {pkgs, ...}: {
   services.desktopManager.gnome.enable = true;
+  # Remote desktop server; GNOME turns it on by default. Pulls in FreeRDP.
+  services.gnome.gnome-remote-desktop.enable = false;
+  # GNOME Settings has the server as an optional input and would keep it (and
+  # FreeRDP) installed, so build it without.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      gnome-control-center = prev.gnome-control-center.override {
+        gnome-remote-desktop = null;
+      };
+    })
+  ];
 
   # GNOME keeps its settings in dconf.
   programs.dconf.enable = true;
@@ -19,5 +30,6 @@
     epiphany
     gnome-music
     showtime
+    gnome-connections # remote desktop client, pulls in FreeRDP
   ];
 }
