@@ -135,7 +135,7 @@ are visible too, and decide from the result whether it should be added:
 
 ```sh
 p=$(nix build .#nixosConfigurations.<host>.pkgs.<pkg> --no-link --print-out-paths | head -1)
-nix run nixpkgs#vulnix -- --closure --json "$p" \
+nix run .#vulnix -- --closure --json "$p" \
   | jq -r '.[] | "\(.name) \([.cvssv3_basescore[.affected_by[]]] | max // 0) \(.affected_by | join(","))"'
 ```
 
@@ -158,7 +158,7 @@ same check on those packages, report the findings, and update the stored hash.
 Do this before starting on the requested task, but do not block on it.
 
 The weekly CI scan (`.github/workflows/vulnix.yml`, `scripts/vulnix-scan.sh`)
-covers the whole framebook closure with the whitelist applied; this check is
+covers the whole framebook and flix closures with the whitelist applied; this check is
 the per-package gate before something gets in.
 
 ### Pinned Inputs
