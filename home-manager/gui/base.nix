@@ -49,6 +49,10 @@ in {
     google-chrome = {
       # Extensions come from a system policy: nixos/features/chrome.nix.
       enable = true;
+      # Chrome's wrapper sets LD_LIBRARY_PATH, and every program Chrome opens
+      # inherits it. Firefox needs a newer NSS than the default one in there and
+      # does not start without it. Drop this once pkgs.nss is new enough.
+      package = pkgs.google-chrome.override {nss = pkgs.nss_latest;};
     };
     ghostty = {
       enable = true;

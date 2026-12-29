@@ -1,5 +1,5 @@
-# Extensions for Google Chrome. The browser itself is installed per user, in
-# home-manager/gui/base.nix.
+# System policy for Google Chrome: extensions and telemetry. The browser itself
+# is installed per user, in home-manager/gui/base.nix.
 #
 # On Linux, Chrome takes extensions only from system-managed directories and
 # policies, so home-manager can't install them. This writes a policy to
@@ -22,12 +22,17 @@ in {
   # Only writes the policy files; it does not install a browser.
   programs.chromium = {
     enable = true;
-    extraOpts.ExtensionSettings =
-      lib.mapAttrs' (_: id:
-        lib.nameValuePair id {
-          installation_mode = "normal_installed";
-          update_url = "https://clients2.google.com/service/update2/crx";
-        })
-      extensions;
+    extraOpts = {
+      ExtensionSettings =
+        lib.mapAttrs' (_: id:
+          lib.nameValuePair id {
+            installation_mode = "normal_installed";
+            update_url = "https://clients2.google.com/service/update2/crx";
+          })
+        extensions;
+      # No usage statistics or crash reports. This also skips the first-run
+      # dialog, which offers them and "make Chrome the default" pre-ticked.
+      MetricsReportingEnabled = false;
+    };
   };
 }
