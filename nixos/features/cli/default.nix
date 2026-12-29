@@ -3,7 +3,7 @@
     trusted-users = root kog
   '';
   environment.systemPackages = with pkgs; [
-    devenv
+    master.devenv # see README "Temporary workarounds"
     borgbackup
     ghostty.terminfo
   ];

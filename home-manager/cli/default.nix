@@ -53,7 +53,10 @@ in {
       ++ [
         pkgs.unstable.signal-desktop
         pkgs.unstable.claude-code
-        pkgs.unstable.devenv
+        # pkgs.master: devenv 2.4.0 does not compile in nixpkgs-unstable from
+        # 2026-12-24 on (it builds Nix 2.35 against nixpkgs' libgit2 2.x).
+        # Fixed on master; see README "Temporary workarounds".
+        pkgs.master.devenv
       ];
     sessionPath = [
       "$HOME/.npm-global/bin"
