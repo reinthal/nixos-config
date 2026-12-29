@@ -4,11 +4,14 @@
 # Chromium downloads the extensions from the Web Store and keeps them updated. To
 # add one, use the id from its Web Store URL.
 #
-# "force_installed" means the browser can't turn an extension off; remove it here
-# instead. It is what keeps the extensions' data (Bitwarden login, Mailvelope
-# keys, settings) from the ungoogled-chromium profile. "normal_installed" would
-# allow turning them off, but on the first start after that change Chromium
-# deletes every extension together with its data. Export what you need first.
+# "force_installed" keeps the extensions' data (Bitwarden login, Mailvelope keys,
+# settings) from the ungoogled-chromium profile. It also means that the browser
+# can't turn an extension off (remove it here instead), and that an update can
+# get new permissions without asking.
+#
+# "normal_installed" has neither limit, but at the first start after switching to
+# it, Chromium deletes every extension together with its data. So does going back
+# to a system from before this file. Export what you need first.
 {lib, ...}: let
   extensions = {
     mailvelope = "kajibbejlbohfaggdiogboambcijhkke";
@@ -39,8 +42,7 @@ in {
 
       # Telemetry. These lock the matching switches in Chromium's settings.
       #
-      # No usage statistics or crash reports. This also skips the first-run
-      # dialog, which offers them and "make Chrome the default" pre-ticked.
+      # No usage statistics or crash reports.
       MetricsReportingEnabled = false;
       # URLs of visited pages ("Make searches and browsing better").
       UrlKeyedAnonymizedDataCollectionEnabled = false;
