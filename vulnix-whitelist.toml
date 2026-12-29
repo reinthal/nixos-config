@@ -1,9 +1,12 @@
 # vulnix whitelist: https://github.com/nix-community/vulnix#whitelisting
 #
 # Every entry lists exact CVEs, so a new CVE on the same package still alerts.
-# Each entry needs a comment saying why it is accepted.
+# Each entry needs a comment saying why it is here.
+#
+# CVEs that nixpkgs has patched do not belong here: scripts/vulnix-scan.sh reads
+# the patch names from the derivation and leaves those out by itself.
 
-# --- Verified false positives (any version) ---
+# --- Other software with the same name (any version) ---
 # vulnix matches CVEs by package name, so CVEs for unrelated software with the
 # same name land on our packages. Checked against the NVD descriptions on
 # 2026-10-31.
@@ -51,79 +54,118 @@ comment = "Ada.cx Sentry configuration, not the ada URL parser"
 cve = ["CVE-2023-6992", "CVE-2026-27820"]
 comment = "Checked 2026-12-09: 2023-6992 is Cloudflare's zlib fork (advisory: upstream not affected); 2026-27820 is the Ruby zlib gem's GzipReader (cpe ruby-lang:zlib). Ours is upstream C zlib."
 
-# --- CVSS>8 baseline (pinned to name-version) ---
-# A version bump drops the match, so the package alerts again until re-triaged.
-
-["bun-1.4.2"]
-cve = ["CVE-2026-111497"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
-
-["lapack-3"]
-cve = ["CVE-2021-4048"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
-
-["libssh2-1.11.1"]
-cve = ["CVE-2025-15661", "CVE-2026-55199", "CVE-2026-55200", "CVE-2026-58050", "CVE-2026-58051", "CVE-2026-66032", "CVE-2026-66033", "CVE-2026-66034", "CVE-2026-66035", "CVE-2026-7598"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
-
-["orc-0.4.44"]
+[orc]
 cve = ["CVE-2025-47436"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
+comment = "Checked 2026-12-29: Apache ORC (C++ columnar file format). Ours is GStreamer's Orc, the runtime SIMD compiler."
 
-["perl-5.42.3"]
-cve = ["CVE-2026-13221", "CVE-2026-57432", "CVE-2026-8376"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
-
-["perl-5.42.3-env"]
-cve = ["CVE-2026-13221", "CVE-2026-57432", "CVE-2026-8376"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
-
-["snappy-1.2.2"]
+[snappy]
 cve = ["CVE-2023-28115", "CVE-2023-41330"]
-comment = "Bulk-accepted 2026-11-02 to baseline the CVSS>8 gate; not individually triaged"
+comment = "Checked 2026-12-29: KnpLabs Snappy, a PHP wrapper for wkhtmltopdf. Ours is Google's Snappy compression library."
 
+[libmpeg2]
+cve = ["CVE-2022-37416"]
+comment = "Checked 2026-12-29: Ittiam's libmpeg2 from Android. Ours is the VideoLAN mpeg2 decoder."
 
-# --- Triaged (pinned to name-version) ---
+[avahi]
+cve = ["CVE-2021-26720"]
+comment = "Checked 2026-12-29: avahi-daemon-check-dns.sh, a script only in the Debian package. nixpkgs does not ship it."
+
+# --- Already fixed in the version we ship ---
+# The NVD record has a wrong or missing end version. Entries with a version drop
+# out on the next bump, so the package is checked again.
+
+[ffmpeg]
+cve = ["CVE-2025-25468", "CVE-2025-25469"]
+comment = "Checked 2026-12-29: one memory leak fix, d5873be (2025-01-13), is in every release since 8.0. NVD gives a date as the end version, so every numbered release matches."
+
+[cups]
+cve = ["CVE-2022-26691"]
+comment = "Checked 2026-12-29: fixed in cups 2.4.2. NVD gives Apple's own cups version (499.4) as the end of the range."
+
+[gcc]
+cve = ["CVE-2023-4039"]
+comment = "Checked 2026-12-29: -fstack-protector on AArch64, fixed in 2023-09, before GCC 14. NVD gives a date as the end version."
+
+[dbus-1]
+cve = ["CVE-2022-42010", "CVE-2022-42011", "CVE-2022-42012"]
+comment = "Checked 2026-12-29: 'dbus-1' is the generated D-Bus config directory, not a version. The daemon is 1.16, and the fixes are in 1.14.4 and 1.15.2."
+
+[lapack]
+cve = ["CVE-2021-4048"]
+comment = "Checked 2026-12-29: 'lapack-3' is the nixpkgs wrapper around OpenBLAS, which is 0.3.33. The fix is in OpenBLAS 0.3.18."
 
 ["brotli-1.2.1"]
 cve = ["CVE-2026-111497"]
-comment = "Triaged 2026-11-21: false positive. The decoder overflow is fixed in google/brotli 1.0.10, 1.1.1 and 1.2.1 (NVD: google:brotli 1.2.0 up to, excluding, 1.2.1). vulnix matches on product name only, so the record's andybalholm:brotli (Go port) range '< 1.2.7' lands on our C brotli 1.2.1. Replaces the bulk-accepted brotli-1.2.0 entry, which really was vulnerable."
+comment = "Triaged 2026-11-21: the decoder overflow is fixed in google/brotli 1.0.10, 1.1.1 and 1.2.1. vulnix matches on product name only, so the range for andybalholm:brotli (Go port, before 1.2.7) lands on our C brotli 1.2.1."
 
-["ffmpeg-8.1.3"]
-cve = [
-  "CVE-2025-25468",
-  "CVE-2025-25469",
-  "CVE-2026-52295",
-  "CVE-2026-52296",
-  "CVE-2026-52297",
-  "CVE-2026-70628",
-  "CVE-2026-70629",
-  "CVE-2026-70630",
-  "CVE-2026-70631",
-  "CVE-2026-70632",
-  "CVE-2026-96611",
-  "CVE-2026-107675",
-  "CVE-2026-107676",
-  "CVE-2026-107677",
-  "CVE-2026-107678",
-  "CVE-2026-107696",
-  "CVE-2026-125064",
-  "CVE-2026-135736",
-  "CVE-2026-135743",
-]
-comment = "Triaged 2026-11-11: 2025-2546x/52295-7/70628-32/96611 say 'before 9.0', but each fix commit (or its release/8.1 cherry-pick) reverse-applies cleanly to 8.1.3, so they already shipped (also true for jellyfin-ffmpeg 8.1.3-2 on flix). The 107xxx ones and 125064 are still open, same low-impact triage as ffmpeg-9.0.2 below. Accepted 2026-12-09: 135736/135743, see ffmpeg-9.0.2."
+["glibc-2.44-94"]
+cve = ["CVE-2026-5435", "CVE-2026-6238"]
+comment = "Checked 2026-12-29: both ns_print bugs (sourceware 34033 and 34069) are listed as fixed in the glibc 2.44 NEWS. NVD has no end version."
 
-["ffmpeg-9.0.2"]
+["jq-1.8.2"]
+cve = ["CVE-2026-44777"]
+comment = "Checked 2026-12-29: fix f58787c is in the jq-1.8.2 tag. The advisory says 1.8.2rc1 and earlier, but NVD ends the range at 1.8.2."
+
+["libxml2-2.13.9"]
+cve = ["CVE-2025-6021"]
+comment = "Checked 2026-12-29: fixed in 2.13.9 by 17d950ae. NVD only knows the 2.14.4 fix."
+
+["ffmpeg-8.1.4"]
 cve = [
-  "CVE-2025-25468",
-  "CVE-2025-25469",
-  "CVE-2026-107675",
-  "CVE-2026-107676",
-  "CVE-2026-107677",
-  "CVE-2026-107678",
-  "CVE-2026-107696",
-  "CVE-2026-125064",
-  "CVE-2026-135736",
-  "CVE-2026-135743",
+  "CVE-2026-52295", "CVE-2026-52296", "CVE-2026-52297", "CVE-2026-70628",
+  "CVE-2026-70629", "CVE-2026-70630", "CVE-2026-70631", "CVE-2026-70632",
+  "CVE-2026-96611", "CVE-2026-107676", "CVE-2026-107677", "CVE-2026-107678",
+  "CVE-2026-107696", "CVE-2026-125064", "CVE-2026-125065", "CVE-2026-125066",
+  "CVE-2026-125067", "CVE-2026-125068", "CVE-2026-125069", "CVE-2026-125070",
+  "CVE-2026-125071", "CVE-2026-125072", "CVE-2026-125073", "CVE-2026-125095",
+  "CVE-2026-125096", "CVE-2026-125097", "CVE-2026-125098", "CVE-2026-125099",
+  "CVE-2026-125100", "CVE-2026-125101", "CVE-2026-125102", "CVE-2026-125103",
+  "CVE-2026-125104", "CVE-2026-125170", "CVE-2026-125171", "CVE-2026-125172",
+  "CVE-2026-125173", "CVE-2026-125175", "CVE-2026-125176", "CVE-2026-125177",
+  "CVE-2026-125178", "CVE-2026-125179", "CVE-2026-125180", "CVE-2026-125181",
+  "CVE-2026-125182", "CVE-2026-125183", "CVE-2026-125184", "CVE-2026-125185",
+  "CVE-2026-125186", "CVE-2026-125187", "CVE-2026-125188", "CVE-2026-125189",
+  "CVE-2026-125190", "CVE-2026-125191", "CVE-2026-125192", "CVE-2026-125193",
+  "CVE-2026-125194", "CVE-2026-125195", "CVE-2026-125197", "CVE-2026-125198",
+  "CVE-2026-125199", "CVE-2026-125200", "CVE-2026-125201", "CVE-2026-125202",
+  "CVE-2026-125203", "CVE-2026-125204", "CVE-2026-125205", "CVE-2026-125206",
+  "CVE-2026-125207", "CVE-2026-125210", "CVE-2026-125211", "CVE-2026-125212",
+  "CVE-2026-125213", "CVE-2026-125214", "CVE-2026-125215", "CVE-2026-125216",
+  "CVE-2026-125217", "CVE-2026-125218", "CVE-2026-125219", "CVE-2026-125220",
+  "CVE-2026-125221", "CVE-2026-125222", "CVE-2026-125223", "CVE-2026-125225",
+  "CVE-2026-125226", "CVE-2026-125227", "CVE-2026-125229", "CVE-2026-125230",
+  "CVE-2026-125231", "CVE-2026-125232", "CVE-2026-125233", "CVE-2026-125234",
+  "CVE-2026-125235", "CVE-2026-125236", "CVE-2026-125237", "CVE-2026-125238",
+  "CVE-2026-125239", "CVE-2026-125240", "CVE-2026-125241", "CVE-2026-125242",
+  "CVE-2026-125245", "CVE-2026-125246", "CVE-2026-125247", "CVE-2026-125249",
+  "CVE-2026-125250", "CVE-2026-125251", "CVE-2026-125252", "CVE-2026-125253",
+  "CVE-2026-125254", "CVE-2026-125255", "CVE-2026-125256", "CVE-2026-125257",
+  "CVE-2026-125258", "CVE-2026-125259", "CVE-2026-125260", "CVE-2026-125261",
+  "CVE-2026-125262", "CVE-2026-125264", "CVE-2026-125265", "CVE-2026-125266",
+  "CVE-2026-125268", "CVE-2026-125269", "CVE-2026-135703", "CVE-2026-135704",
+  "CVE-2026-135705", "CVE-2026-135706", "CVE-2026-135707", "CVE-2026-135708",
+  "CVE-2026-135709", "CVE-2026-135710", "CVE-2026-135711", "CVE-2026-135712",
+  "CVE-2026-135713", "CVE-2026-135714", "CVE-2026-135715", "CVE-2026-135716",
+  "CVE-2026-135717", "CVE-2026-135718", "CVE-2026-135719", "CVE-2026-135721",
+  "CVE-2026-135722", "CVE-2026-135723", "CVE-2026-135724", "CVE-2026-135725",
+  "CVE-2026-135726", "CVE-2026-135727", "CVE-2026-135728", "CVE-2026-135729",
+  "CVE-2026-135730", "CVE-2026-135731", "CVE-2026-135732", "CVE-2026-135733",
+  "CVE-2026-135734", "CVE-2026-135735", "CVE-2026-135736", "CVE-2026-135737",
+  "CVE-2026-135738", "CVE-2026-135739", "CVE-2026-135740", "CVE-2026-135741",
+  "CVE-2026-135742", "CVE-2026-135743", "CVE-2026-135744", "CVE-2026-135745",
+  "CVE-2026-137908", "CVE-2026-137909", "CVE-2026-137910", "CVE-2026-137911",
+  "CVE-2026-151022",
 ]
-comment = "Triaged 2026-11-11: 2025-2546x are fixed (d5873be, in 8.1.3 already). Still open: 107675 sftp:// host-key check, 107696 rtsp:// redirect loop, 107677 DASH .mpd loop (we never open such URLs); 107678 crafted-MP4 stack-exhaustion crash and 107676 3-byte leak into remux output. All DoS or low impact; no RCE. Added 2026-11-21: 125064 (CVSS 5.5) NULL deref in the G.726 decoder on a crafted AVI with a ~256 MB audio chunk; crashes the decoding process only, fix ec887b1 is not in a release yet. Accepted 2026-12-09 (true positives, CVSS 8.1, not false positives): 135736 deband runtime 'coupling' command and 135743 dynaudnorm runtime 'gausssize' command, both heap OOB read/write. Fixes 24ad423 and 3dd257f are only in 9.1; neither is in 8.1.3 or 9.0.2. Reaching them needs attacker-supplied filter commands (sendcmd script or a zmq/azmq filter), which we never run. Re-check on bump."
+comment = "Checked 2026-12-29: 166 are fixed in 8.1.4: each fix commit named by NVD, or its cherry-pick, is in the n8.1.4 tag, and NVD only gives a 9.x version as the end of the range. The other 3 are not in our build: 125198 (Android), 135733 (zmq filters, --disable-libzmq), 151022 (LADSPA filter, --disable-ladspa)."
+
+# --- Vulnerable code that is not built or not called ---
+
+["cjson-1.7.19"]
+cve = [
+  "CVE-2026-16554", "CVE-2026-67215", "CVE-2026-67216", "CVE-2026-67217",
+]
+comment = "Checked 2026-12-29: 16554 is for 32-bit builds. The others are in cJSON_Utils and cJSON_Compare, which the only users here, librist and freerdp, do not import. Check again if another package starts to use cjson."
+
+["ffmpeg-9.1"]
+cve = ["CVE-2026-151022"]
+comment = "Checked 2026-12-29: LADSPA filter. nixpkgs builds with --disable-ladspa."
