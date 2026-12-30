@@ -92,5 +92,26 @@
             ];
         })
       else current;
+
+    # nixpkgs still has 1.16.1. On Linux the app does not update itself and shows
+    # a "please update" banner as soon as Proton has a newer release. Applies only
+    # while nixpkgs is older; see README "Temporary workarounds".
+    protonmail-desktop = let
+      version = "1.17.0";
+      old = prev.protonmail-desktop;
+    in
+      if prev.stdenv.hostPlatform.isLinux && prev.lib.versionOlder old.version version
+      then
+        old.overrideAttrs (attrs: {
+          inherit version;
+          src = final.fetchurl {
+            url = "https://proton.me/download/mail/linux/${version}/ProtonMail-desktop-beta.deb";
+            # Same file as the SHA-512 in https://proton.me/download/mail/linux/version.json
+            hash = "sha256-C2bo4l62bLzl1+iILG7rgpZ2BoGV3285Jd9eTOFSpgc=";
+          };
+          # 1.17.0 renamed the main bundle from index.js to index.cjs.
+          preInstall = builtins.replaceStrings ["main/index.js"] ["main/index.cjs"] attrs.preInstall;
+        })
+      else old;
   };
 }
