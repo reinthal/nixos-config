@@ -43,6 +43,7 @@ in {
                 modules = [];
               }
               "custom-timer"
+              "keyboard-input"
               "network"
               "battery"
               "notifications"
@@ -76,6 +77,12 @@ in {
         hyprland-workspaces = {
           app-icons-show = true;
           border-show = true;
+        };
+        # Current keyboard layout, as US/SE. The keys are xkb's names for the
+        # layouts in kb_layout (hyprland/hyprland.nix); Alt+Space switches.
+        keyboard-input.layout-alias-map = {
+          "English (US)" = "US";
+          "Swedish" = "SE";
         };
         weather = {
           # open-meteo geocodes this name. Disambiguate with "City, Country"

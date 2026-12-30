@@ -216,7 +216,9 @@ in {
             force_zero_scaling = true;
           };
 
-          # Switchable keyboard layout
+          # Switchable keyboard layout: (left) Alt+Space toggles US/Swedish.
+          # xkb handles it, so there is no bind below, and it works in the lock
+          # screen too. The bar shows the current one (gui/wayle.nix).
           input = {
             kb_layout = "us,se";
             kb_options = "grp:alt_space_toggle";
