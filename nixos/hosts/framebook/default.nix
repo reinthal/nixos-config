@@ -94,6 +94,11 @@
   services = {
     displayManager.defaultSession = "hyprland";
 
+    # No X server: both sessions are Wayland, and X11 apps run in Xwayland, which
+    # is a separate package. features/desktop turns it on for the other hosts.
+    # This also removes X11 tools such as xrandr, setxkbmap, xprop and xterm.
+    xserver.enable = lib.mkForce false;
+
     # YubiKeys: OpenPGP card (pcscd) for gpg, FIDO2 for LUKS.
     pcscd.enable = true;
     udev.packages = [pkgs.yubikey-personalization pkgs.libfido2];
@@ -118,6 +123,17 @@
       MaxRetentionSec = "7day";
     };
   };
+  # On by default only with an X server.
+  gtk.iconCache.enable = true;
+
+  # Terminal for apps that need one, such as Neovim for text files opened from
+  # Nautilus. GTK only looks for this and a fixed list of terminals without
+  # Ghostty, and the xterm it used came with the X server.
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = ["com.mitchellh.ghostty.desktop"];
+  };
+
   time.timeZone = "Europe/Stockholm";
 
   # GNOME turns avahi-daemon on. CVE-2025-59529 (no fix upstream yet): any local
@@ -154,6 +170,11 @@
   };
 
   programs = {
+    # On by default only with an X server: the password prompt and ssh -X.
+    ssh = {
+      enableAskPassword = true;
+      setXAuthLocation = true;
+    };
     # Keyring browser for the secrets apps keep in gnome-keyring.
     seahorse.enable = true;
     # Installs hyprlock and its PAM service (fprint config: fingerprint.nix).
