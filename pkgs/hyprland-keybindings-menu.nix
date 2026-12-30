@@ -60,6 +60,7 @@
 
           "SUPER SHIFT + S|Screenshot region to clipboard|Screenshots"
 
+          "ALT + Space|Switch keyboard layout (US/Swedish)|System"
           "SUPER + B|Change wallpaper|System"
           "CTRL SUPER + Q|Lock screen (swaylock)|System"
           "CTRL SUPER + G|Toggle gamemode|System"
