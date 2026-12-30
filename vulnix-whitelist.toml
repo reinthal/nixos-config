@@ -78,6 +78,10 @@ comment = "Checked 2026-12-29: gomarkdown, a Go library. Ours is Python-Markdown
 cve = ["CVE-2026-32284"]
 comment = "Checked 2026-12-29: shamaton/msgpack, a Go library. Ours is msgpack for Python."
 
+["libsndfile-1.2.2"]
+cve = ["CVE-2025-52194"]
+comment = "Checked 2026-12-30: no memory is overwritten. src/ircam.c:164 converts a float to an int; the reported crash was a sanitizer trap. Upstream closed issue 1082 for that reason, and 200,000 broken IRCAM headers did not crash our build."
+
 # --- Already fixed in the version we ship ---
 # The NVD record has a wrong or missing end version. Entries with a version drop
 # out on the next bump, so the package is checked again.
@@ -121,6 +125,21 @@ comment = "Same as [ffmpeg]."
 [xorg-server]
 cve = ["CVE-2026-55999", "CVE-2026-56000"]
 comment = "Checked 2026-12-29: fixed in 21.1.24 by f3df3c9a5 and d6d96084f. NVD ends the range at 21.2.24, a release that does not exist."
+
+["vips-8.19.0"]
+cve = [
+  "CVE-2026-2913", "CVE-2026-3281", "CVE-2026-3282", "CVE-2026-3283",
+  "CVE-2026-3284",
+]
+comment = "Checked 2026-12-30: fixed in the 8.19.0 release by a56feecb, fd28c546, 7215ead1 and 24795bb3. NVD means the development version of February 2026, which had the same number."
+
+["lua-5.2.4"]
+cve = ["CVE-2021-43519"]
+comment = "Checked 2026-12-30: upstream (lua.org/bugs.html) says the bug came in 5.4.2. The published reproducer ends in a normal Lua error on our 5.2.4; it does crash 5.4.3."
+
+["lua-5.2.4-env"]
+cve = ["CVE-2021-43519"]
+comment = "Same as lua-5.2.4."
 
 ["nvidia-x11-580.196.07"]
 cve = [
@@ -178,8 +197,9 @@ cve = [
   "CVE-2026-135740", "CVE-2026-135741", "CVE-2026-135742", "CVE-2026-135743",
   "CVE-2026-135744", "CVE-2026-135745", "CVE-2026-137908", "CVE-2026-137909",
   "CVE-2026-137910", "CVE-2026-137911",
+  "CVE-2026-125196",
 ]
-comment = "Checked 2026-12-29: the source is ffmpeg 8.1.4 plus Jellyfin's patches, and 165 of these are fixed in ffmpeg 8.1.4, although NVD only gives a 9.x version as the end of the range. For most, the commit NVD names or its cherry-pick is in the n8.1.4 tag. For 96611, 107696, 125202, 125219, 125237, 125239 and 125249 NVD names no usable commit, and the fix was found in the history. For 135709 the second commit NVD names is not in 8.1.4; its message says it is not a security fix. The last one, 125198, is Android only. 135733 (zmq filters) and 151022 (LADSPA filter) are not here, because this build has both."
+comment = "Checked 2026-12-29: the source is ffmpeg 8.1.4 plus Jellyfin's patches, and 165 of these are fixed in ffmpeg 8.1.4, although NVD only gives a 9.x version as the end of the range. For most, the commit NVD names or its cherry-pick is in the n8.1.4 tag. For 96611, 107696, 125202, 125219, 125237, 125239 and 125249 NVD names no usable commit, and the fix was found in the history. For 135709 the second commit NVD names is not in 8.1.4; its message says it is not a security fix. 125198 is Android only. 125196 needs bb49197ede, which removed a size check from the APV encoder and is not in 8.1 (checked 2026-12-30). 151022 (LADSPA filter) is not here, because this build has it."
 
 # --- Vulnerable code that is not built or not called ---
 
@@ -190,11 +210,11 @@ cve = [
 comment = "Checked 2026-12-29: 16554 needs a 32-bit process that prints one string with hundreds of millions of control characters. framebook has a 32-bit cjson (through pipewire, ffmpeg and librist), but librist only prints its own short statistics. The others are in cJSON_Utils and cJSON_Compare, which librist, the only package that links this library, does not import. Check again if another package starts to link it."
 
 ["ffmpeg-9.1"]
-cve = ["CVE-2026-151022"]
-comment = "Checked 2026-12-29: LADSPA filter. nixpkgs builds with --disable-ladspa."
+cve = ["CVE-2026-151022", "CVE-2026-151027"]
+comment = "151022 is the LADSPA filter; nixpkgs builds with --disable-ladspa (checked 2026-12-29). 151027 is the drawvg filter, which needs cairo; nixpkgs builds with --disable-cairo (checked 2026-12-30)."
 
 ["ffmpeg-headless-9.1"]
-cve = ["CVE-2026-151022"]
+cve = ["CVE-2026-151022", "CVE-2026-151027"]
 comment = "Same as ffmpeg-9.1."
 
 ["ffmpeg-headless-7.1.6"]
@@ -253,9 +273,24 @@ cve = [
   "CVE-2026-151037", "CVE-2026-151038", "CVE-2026-151039", "CVE-2026-151040",
   "CVE-2026-151041", "CVE-2026-151042", "CVE-2026-151043", "CVE-2026-151044",
   "CVE-2026-151045",
+  "CVE-2026-30997", "CVE-2026-66037", "CVE-2026-107675", "CVE-2026-125208",
+  "CVE-2026-125242", "CVE-2026-125245", "CVE-2026-125252", "CVE-2026-125266",
+  "CVE-2026-125270",
 ]
-comment = "Checked 2026-12-29: only Spotify uses this build, and it loads libavcodec and libavformat. 178 are fixed in 7.1.6: the commit NVD names or its cherry-pick is in the n7.1.6 tag, although NVD only gives a later version as the end of the range (for 30754, 40962, 96611, 107696, 125202, 125219, 125239 and 125249 the fix was found in the history; for 135709 the second commit NVD names is missing, and its message says it is not a security fix). 30 are in libavfilter, which Spotify does not load. The other 5 are not in our build: 66040 (EXIF code that came after 7.1), 125240 (JPEG XS decoder that came after 7.1), 125198 (Android), 30998 and 30999 (tools/zmqsend)."
+comment = "Checked 2026-12-29: only Spotify uses this build, and it loads libavcodec and libavformat. 178 are fixed in 7.1.6: the commit NVD names or its cherry-pick is in the n7.1.6 tag, although NVD only gives a later version as the end of the range (for 30754, 40962, 96611, 107696, 125202, 125219, 125239 and 125249 the fix was found in the history; for 135709 the second commit NVD names is missing, and its message says it is not a security fix). 30997 and 66037 are fixed in 7.1.6 too (9abe92e3a and 17638a3a3, checked 2026-12-30). 30 are in libavfilter, which Spotify does not load. The other 5 are not in our build: 66040 (EXIF code that came after 7.1), 125240 (JPEG XS decoder that came after 7.1), 125198 (Android), 30998 and 30999 (tools/zmqsend). Checked 2026-12-30: 125242 (VDPAU is off) and 125266 (codec 23 came in 8.0) are not in our build either, and Spotify does not use the code of 107675 (SFTP), 125208 and 125270 (V4L2 encoder), 125245 and 125252 (VAAPI). 107678 is not here: 7.1.6 has only the first of its three fixes."
 
 ["raptor2-2.0.16"]
 cve = ["CVE-2024-57822", "CVE-2024-57823"]
 comment = "Checked 2026-12-29: not fixed in 2.0.16, but nothing here gives it a file to parse. Its only user is GStreamer's LADSPA plugin (through lrdf), which reads share/ladspa/rdf next to the directories in LADSPA_PATH. On framebook only the pipewire, wireplumber and filter-chain services set it, to an empty directory with no rdf files beside it; on flix nothing sets it. /usr/lib/ladspa does not exist. Check again if another package starts to use raptor2 or if services.pipewire.extraLadspaPackages is set."
+
+["mbedtls-3.6.8"]
+cve = ["CVE-2025-66442"]
+comment = "Checked 2026-12-30: the timing leak only appears with Clang and LLVM's select-optimize, and x86 with MBEDTLS_HAVE_ASM is not affected (Mbed TLS advisory of 2026-03-31). Ours is built with GCC and has MBEDTLS_HAVE_ASM on."
+
+["dotnet-runtime-9.0.23"]
+cve = ["CVE-2026-118747"]
+comment = "Checked 2026-12-30: the bug is in the NuGet package System.Formats.Cbor, which is neither in the runtime nor in marksman, the only package that uses it. NVD lists it as all of .NET. This does not make the runtime fine: .NET 9 has had no updates since 2026-11-10."
+
+["cfitsio-4.7.0"]
+cve = ["CVE-2026-111124", "CVE-2026-111125"]
+comment = "Checked 2026-12-30: real in 4.7.0 and fixed in 4.8.0, but nothing here can reach it. Only vips uses cfitsio, and only appstream's asc-mediaworker uses vips. That worker blocks the FITS loader. Check again if another package that uses cfitsio or vips is added."
