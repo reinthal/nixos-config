@@ -141,13 +141,13 @@ comment = "Checked 2026-12-30: upstream (lua.org/bugs.html) says the bug came in
 cve = ["CVE-2021-43519"]
 comment = "Same as lua-5.2.4."
 
-["nvidia-x11-580.196.07"]
+[nvidia-x11]
 cve = [
   "CVE-2025-33221", "CVE-2026-24182", "CVE-2026-24187", "CVE-2026-24190",
   "CVE-2026-24191", "CVE-2026-24192", "CVE-2026-24193", "CVE-2026-24194",
   "CVE-2026-24195", "CVE-2026-24196", "CVE-2026-24197",
 ]
-comment = "Checked 2026-12-29: fixed in the Linux driver 580.159.03. The range that matches ends at 582.53, which is the Windows driver."
+comment = "Checked 2026-12-30: fixed in the Linux driver 580.159.03 (Ubuntu names the same version). The range that matches ends at 582.53, which is the Windows driver. Without a version, because flix stays on the 580 branch and each driver update would bring these back. Check again if a host moves to another branch."
 
 ["python3.14-brotli-1.2.1"]
 cve = ["CVE-2026-111497"]
