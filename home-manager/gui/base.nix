@@ -14,6 +14,7 @@
       obsidian
       networkmanagerapplet
       keepassxc
+      reaper
       mpv
       # gpgme-json: native-messaging host so Mailvelope (Chromium) talks to gpg.
       # Binary lives in the `dev` output, not `out`.
