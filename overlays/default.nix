@@ -41,5 +41,30 @@
     # cyberstrike removed: the nixpkgs package is broken. Installed via
     # `bun add -g @cyberstrike-io/cyberstrike@latest` in
     # scripts/bootstrap-home-manager.sh instead.
+
+    # nixpkgs still has 8.1.3-2, and ffmpeg 8.1.4 fixes about 150 CVEs. Applies
+    # only while nixpkgs is older; see README "Temporary workarounds".
+    jellyfin-ffmpeg = let
+      version = "8.1.4-1";
+      source = final.fetchFromGitHub {
+        owner = "jellyfin";
+        repo = "jellyfin-ffmpeg";
+        tag = "v${version}";
+        hash = "sha256-KuGYWDbpXewB2GoUaK1DSugSeUxj7Phvta9M/BOFf74=";
+      };
+      # ffmpeg picks its patches and flags by the `version` argument, so the
+      # version has to go in through `override`, not `overrideAttrs`.
+      ffmpeg = prev.ffmpeg_8-full;
+      bumped = prev.jellyfin-ffmpeg.override {
+        ffmpeg_8-full = ffmpeg // {override = args: ffmpeg.override (args // {inherit version source;});};
+      };
+    in
+      if prev.lib.versionOlder prev.jellyfin-ffmpeg.version version
+      then
+        bumped.overrideAttrs (old: {
+          # nixpkgs adds this backport on top of 8.1.3-2; 8.1.4-1 includes it.
+          patches = builtins.filter (p: !(prev.lib.hasInfix "preserve-display-matrix" (baseNameOf (toString p)))) old.patches;
+        })
+      else prev.jellyfin-ffmpeg;
   };
 }

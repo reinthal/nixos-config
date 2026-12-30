@@ -1,7 +1,7 @@
 name: Vulnix scan
 
-# Scans the runtime closure of the framebook system for known CVEs with vulnix
-# (matches package name/version against the NVD feeds).
+# Scans the runtime closures of the framebook and flix systems for known CVEs with
+# vulnix (matches package name/version against the NVD feeds).
 #
 # The scan itself is scripts/vulnix-scan.sh; run it locally the same way.
 #
@@ -16,9 +16,9 @@ name: Vulnix scan
 # is checked right away; flake.lock pushes do not.
 #
 # Whitelist: if `vulnix-whitelist.toml` exists at the repo root it is applied
-# (format: https://github.com/nix-community/vulnix#whitelisting). Generate a
-# starting point with
-# `nix run nixpkgs#vulnix -- -C /run/current-system -W vulnix-whitelist.toml`.
+# (format: https://github.com/nix-community/vulnix#whitelisting). Check each CVE
+# and add it by hand. Do not run vulnix with -W on that file: it overwrites it
+# and whitelists everything that is open.
 #
 # No secrets needed: the B2 cache is read anonymously like in the other jobs.
 
@@ -43,12 +43,16 @@ permissions:
 
 jobs:
   scan:
-    name: Scan framebook closure
+    name: Scan ${{ matrix.host }} closure
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [framebook, flix]
     steps:
       - name: Free runner disk space
-        # The framebook closure (GUI stack) is substituted in full.
+        # The closure (GUI stack on framebook) is substituted in full.
         run: |
           set -x
           df -h /
@@ -76,8 +80,10 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ~/.cache/vulnix
-          key: vulnix-nvd-${{ github.run_id }}
-          restore-keys: vulnix-nvd-
+          key: vulnix-nvd-${{ matrix.host }}-${{ github.run_id }}
+          restore-keys: |
+            vulnix-nvd-${{ matrix.host }}-
+            vulnix-nvd-
 
       - name: Run vulnix
         id: scan
@@ -88,7 +94,7 @@ jobs:
           # Steps run under `bash -e`; turn -e off so exit 2 (findings) reaches
           # the rc check below instead of killing the step at the pipeline.
           set +e -uo pipefail
-          scripts/vulnix-scan.sh -o vulnix.json framebook | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/vulnix-scan.sh -o vulnix.json "$HOST" | tee -a "$GITHUB_STEP_SUMMARY"
           rc=${PIPESTATUS[0]}
           # 0: nothing found, 2: vulnerabilities found, anything else: error.
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
@@ -107,6 +113,7 @@ jobs:
           fi
         env:
           CVSS_FAIL_ABOVE: 8
+          HOST: ${{ matrix.host }}
 
       - name: Save NVD feed cache
         # Also when the scan found something and the job is red.
@@ -114,11 +121,11 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: ~/.cache/vulnix
-          key: vulnix-nvd-${{ github.run_id }}
+          key: vulnix-nvd-${{ matrix.host }}-${{ github.run_id }}
 
       - uses: actions/upload-artifact@v6
         if: always() && hashFiles('vulnix.json') != ''
         with:
-          name: vulnix-framebook
+          name: vulnix-${{ matrix.host }}
           path: vulnix.json
           retention-days: 30

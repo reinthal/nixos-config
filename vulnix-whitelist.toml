@@ -70,6 +70,14 @@ comment = "Checked 2026-12-29: Ittiam's libmpeg2 from Android. Ours is the Video
 cve = ["CVE-2021-26720"]
 comment = "Checked 2026-12-29: avahi-daemon-check-dns.sh, a script only in the Debian package. nixpkgs does not ship it."
 
+["python3.14-markdown"]
+cve = ["CVE-2026-40890"]
+comment = "Checked 2026-12-29: gomarkdown, a Go library. Ours is Python-Markdown."
+
+["python3.14-msgpack"]
+cve = ["CVE-2026-32284"]
+comment = "Checked 2026-12-29: shamaton/msgpack, a Go library. Ours is msgpack for Python."
+
 # --- Already fixed in the version we ship ---
 # The NVD record has a wrong or missing end version. Entries with a version drop
 # out on the next bump, so the package is checked again.
@@ -102,6 +110,77 @@ comment = "Checked 2026-12-29: both ns_print bugs (sourceware 34033 and 34069) a
 cve = ["CVE-2026-44777"]
 comment = "Checked 2026-12-29: fix f58787c is in the jq-1.8.2 tag. The advisory says 1.8.2rc1 and earlier, but NVD ends the range at 1.8.2."
 
+[ffmpeg-headless]
+cve = ["CVE-2025-25468", "CVE-2025-25469"]
+comment = "Same as [ffmpeg]. 7.1.6 is not affected either: 865c73c, which introduced 25468, came after the 7.1 branch, and the fix for 25469 is in 7.1.6 as 04fd3f69b3."
+
+[jellyfin-ffmpeg]
+cve = ["CVE-2025-25468", "CVE-2025-25469"]
+comment = "Same as [ffmpeg]."
+
+[xorg-server]
+cve = ["CVE-2026-55999", "CVE-2026-56000"]
+comment = "Checked 2026-12-29: fixed in 21.1.24 by f3df3c9a5 and d6d96084f. NVD ends the range at 21.2.24, a release that does not exist."
+
+["nvidia-x11-580.196.07"]
+cve = [
+  "CVE-2025-33221", "CVE-2026-24182", "CVE-2026-24187", "CVE-2026-24190",
+  "CVE-2026-24191", "CVE-2026-24192", "CVE-2026-24193", "CVE-2026-24194",
+  "CVE-2026-24195", "CVE-2026-24196", "CVE-2026-24197",
+]
+comment = "Checked 2026-12-29: fixed in the Linux driver 580.159.03. The range that matches ends at 582.53, which is the Windows driver."
+
+["python3.14-brotli-1.2.1"]
+cve = ["CVE-2026-111497"]
+comment = "Same as brotli-1.2.1."
+
+["jellyfin-ffmpeg-8.1.4-1"]
+cve = [
+  "CVE-2026-52295", "CVE-2026-52296", "CVE-2026-52297", "CVE-2026-70628",
+  "CVE-2026-70629", "CVE-2026-70630", "CVE-2026-70631", "CVE-2026-70632",
+  "CVE-2026-96611", "CVE-2026-107676", "CVE-2026-107677", "CVE-2026-107696",
+  "CVE-2026-125064", "CVE-2026-125065", "CVE-2026-125066", "CVE-2026-125067",
+  "CVE-2026-125068", "CVE-2026-125069", "CVE-2026-125070", "CVE-2026-125071",
+  "CVE-2026-125072", "CVE-2026-125073", "CVE-2026-125095", "CVE-2026-125096",
+  "CVE-2026-125097", "CVE-2026-125098", "CVE-2026-125099", "CVE-2026-125100",
+  "CVE-2026-125101", "CVE-2026-125102", "CVE-2026-125103", "CVE-2026-125104",
+  "CVE-2026-125170", "CVE-2026-125171", "CVE-2026-125172", "CVE-2026-125173",
+  "CVE-2026-125175", "CVE-2026-125176", "CVE-2026-125177", "CVE-2026-125178",
+  "CVE-2026-125179", "CVE-2026-125180", "CVE-2026-125181", "CVE-2026-125182",
+  "CVE-2026-125183", "CVE-2026-125184", "CVE-2026-125185", "CVE-2026-125186",
+  "CVE-2026-125187", "CVE-2026-125188", "CVE-2026-125189", "CVE-2026-125190",
+  "CVE-2026-125191", "CVE-2026-125192", "CVE-2026-125193", "CVE-2026-125194",
+  "CVE-2026-125195", "CVE-2026-125197", "CVE-2026-125198", "CVE-2026-125199",
+  "CVE-2026-125200", "CVE-2026-125201", "CVE-2026-125202", "CVE-2026-125203",
+  "CVE-2026-125204", "CVE-2026-125205", "CVE-2026-125206", "CVE-2026-125207",
+  "CVE-2026-125210", "CVE-2026-125211", "CVE-2026-125212", "CVE-2026-125213",
+  "CVE-2026-125214", "CVE-2026-125215", "CVE-2026-125216", "CVE-2026-125217",
+  "CVE-2026-125218", "CVE-2026-125219", "CVE-2026-125220", "CVE-2026-125221",
+  "CVE-2026-125222", "CVE-2026-125223", "CVE-2026-125225", "CVE-2026-125226",
+  "CVE-2026-125227", "CVE-2026-125229", "CVE-2026-125230", "CVE-2026-125231",
+  "CVE-2026-125232", "CVE-2026-125233", "CVE-2026-125234", "CVE-2026-125235",
+  "CVE-2026-125236", "CVE-2026-125237", "CVE-2026-125238", "CVE-2026-125239",
+  "CVE-2026-125240", "CVE-2026-125241", "CVE-2026-125242", "CVE-2026-125245",
+  "CVE-2026-125246", "CVE-2026-125247", "CVE-2026-125249", "CVE-2026-125250",
+  "CVE-2026-125251", "CVE-2026-125252", "CVE-2026-125253", "CVE-2026-125254",
+  "CVE-2026-125255", "CVE-2026-125256", "CVE-2026-125257", "CVE-2026-125258",
+  "CVE-2026-125259", "CVE-2026-125260", "CVE-2026-125261", "CVE-2026-125262",
+  "CVE-2026-125264", "CVE-2026-125265", "CVE-2026-125266", "CVE-2026-125268",
+  "CVE-2026-125269", "CVE-2026-135703", "CVE-2026-135704", "CVE-2026-135705",
+  "CVE-2026-135706", "CVE-2026-135707", "CVE-2026-135708", "CVE-2026-135709",
+  "CVE-2026-135710", "CVE-2026-135711", "CVE-2026-135712", "CVE-2026-135713",
+  "CVE-2026-135714", "CVE-2026-135715", "CVE-2026-135716", "CVE-2026-135717",
+  "CVE-2026-135718", "CVE-2026-135719", "CVE-2026-135721", "CVE-2026-135722",
+  "CVE-2026-135723", "CVE-2026-135724", "CVE-2026-135725", "CVE-2026-135726",
+  "CVE-2026-135727", "CVE-2026-135728", "CVE-2026-135729", "CVE-2026-135730",
+  "CVE-2026-135731", "CVE-2026-135732", "CVE-2026-135734", "CVE-2026-135735",
+  "CVE-2026-135736", "CVE-2026-135737", "CVE-2026-135738", "CVE-2026-135739",
+  "CVE-2026-135740", "CVE-2026-135741", "CVE-2026-135742", "CVE-2026-135743",
+  "CVE-2026-135744", "CVE-2026-135745", "CVE-2026-137908", "CVE-2026-137909",
+  "CVE-2026-137910", "CVE-2026-137911",
+]
+comment = "Checked 2026-12-29: the source is ffmpeg 8.1.4 plus Jellyfin's patches, and 165 of these are fixed in ffmpeg 8.1.4, although NVD only gives a 9.x version as the end of the range. For most, the commit NVD names or its cherry-pick is in the n8.1.4 tag. For 96611, 107696, 125202, 125219, 125237, 125239 and 125249 NVD names no usable commit, and the fix was found in the history. For 135709 the second commit NVD names is not in 8.1.4; its message says it is not a security fix. The last one, 125198, is Android only. 135733 (zmq filters) and 151022 (LADSPA filter) are not here, because this build has both."
+
 # --- Vulnerable code that is not built or not called ---
 
 ["cjson-1.7.19"]
@@ -113,3 +192,70 @@ comment = "Checked 2026-12-29: 16554 needs a 32-bit process that prints one stri
 ["ffmpeg-9.1"]
 cve = ["CVE-2026-151022"]
 comment = "Checked 2026-12-29: LADSPA filter. nixpkgs builds with --disable-ladspa."
+
+["ffmpeg-headless-9.1"]
+cve = ["CVE-2026-151022"]
+comment = "Same as ffmpeg-9.1."
+
+["ffmpeg-headless-7.1.6"]
+cve = [
+  "CVE-2025-10256", "CVE-2025-12343", "CVE-2026-30754", "CVE-2026-30998",
+  "CVE-2026-30999", "CVE-2026-40962", "CVE-2026-52295", "CVE-2026-52296",
+  "CVE-2026-52297", "CVE-2026-64830", "CVE-2026-64832", "CVE-2026-64833",
+  "CVE-2026-64834", "CVE-2026-64835", "CVE-2026-65703", "CVE-2026-65704",
+  "CVE-2026-65705", "CVE-2026-65706", "CVE-2026-66036", "CVE-2026-66038",
+  "CVE-2026-66039", "CVE-2026-66040", "CVE-2026-66041", "CVE-2026-70628",
+  "CVE-2026-70629", "CVE-2026-70630", "CVE-2026-70631", "CVE-2026-70632",
+  "CVE-2026-96611", "CVE-2026-107660", "CVE-2026-107676", "CVE-2026-107677",
+  "CVE-2026-107695", "CVE-2026-107696", "CVE-2026-107697", "CVE-2026-125064",
+  "CVE-2026-125065", "CVE-2026-125066", "CVE-2026-125067", "CVE-2026-125068",
+  "CVE-2026-125069", "CVE-2026-125070", "CVE-2026-125071", "CVE-2026-125072",
+  "CVE-2026-125073", "CVE-2026-125095", "CVE-2026-125096", "CVE-2026-125097",
+  "CVE-2026-125098", "CVE-2026-125099", "CVE-2026-125100", "CVE-2026-125101",
+  "CVE-2026-125102", "CVE-2026-125103", "CVE-2026-125104", "CVE-2026-125170",
+  "CVE-2026-125171", "CVE-2026-125172", "CVE-2026-125173", "CVE-2026-125174",
+  "CVE-2026-125175", "CVE-2026-125176", "CVE-2026-125177", "CVE-2026-125178",
+  "CVE-2026-125179", "CVE-2026-125181", "CVE-2026-125182", "CVE-2026-125183",
+  "CVE-2026-125184", "CVE-2026-125185", "CVE-2026-125186", "CVE-2026-125187",
+  "CVE-2026-125188", "CVE-2026-125190", "CVE-2026-125191", "CVE-2026-125192",
+  "CVE-2026-125193", "CVE-2026-125194", "CVE-2026-125195", "CVE-2026-125197",
+  "CVE-2026-125198", "CVE-2026-125200", "CVE-2026-125201", "CVE-2026-125202",
+  "CVE-2026-125203", "CVE-2026-125204", "CVE-2026-125205", "CVE-2026-125206",
+  "CVE-2026-125207", "CVE-2026-125209", "CVE-2026-125210", "CVE-2026-125211",
+  "CVE-2026-125212", "CVE-2026-125213", "CVE-2026-125214", "CVE-2026-125215",
+  "CVE-2026-125216", "CVE-2026-125217", "CVE-2026-125218", "CVE-2026-125219",
+  "CVE-2026-125220", "CVE-2026-125221", "CVE-2026-125222", "CVE-2026-125225",
+  "CVE-2026-125226", "CVE-2026-125227", "CVE-2026-125228", "CVE-2026-125229",
+  "CVE-2026-125230", "CVE-2026-125231", "CVE-2026-125232", "CVE-2026-125233",
+  "CVE-2026-125234", "CVE-2026-125235", "CVE-2026-125238", "CVE-2026-125239",
+  "CVE-2026-125240", "CVE-2026-125241", "CVE-2026-125244", "CVE-2026-125246",
+  "CVE-2026-125247", "CVE-2026-125249", "CVE-2026-125250", "CVE-2026-125251",
+  "CVE-2026-125253", "CVE-2026-125254", "CVE-2026-125255", "CVE-2026-125256",
+  "CVE-2026-125257", "CVE-2026-125258", "CVE-2026-125259", "CVE-2026-125260",
+  "CVE-2026-125261", "CVE-2026-125262", "CVE-2026-125264", "CVE-2026-125265",
+  "CVE-2026-125267", "CVE-2026-125268", "CVE-2026-125269", "CVE-2026-135703",
+  "CVE-2026-135704", "CVE-2026-135705", "CVE-2026-135706", "CVE-2026-135707",
+  "CVE-2026-135709", "CVE-2026-135710", "CVE-2026-135711", "CVE-2026-135712",
+  "CVE-2026-135713", "CVE-2026-135714", "CVE-2026-135715", "CVE-2026-135716",
+  "CVE-2026-135718", "CVE-2026-135719", "CVE-2026-135721", "CVE-2026-135722",
+  "CVE-2026-135723", "CVE-2026-135724", "CVE-2026-135725", "CVE-2026-135726",
+  "CVE-2026-135727", "CVE-2026-135728", "CVE-2026-135729", "CVE-2026-135730",
+  "CVE-2026-135731", "CVE-2026-135732", "CVE-2026-135733", "CVE-2026-135734",
+  "CVE-2026-135735", "CVE-2026-135736", "CVE-2026-135737", "CVE-2026-135738",
+  "CVE-2026-135739", "CVE-2026-135740", "CVE-2026-135741", "CVE-2026-135742",
+  "CVE-2026-135743", "CVE-2026-135744", "CVE-2026-135745", "CVE-2026-137905",
+  "CVE-2026-137906", "CVE-2026-137907", "CVE-2026-137908", "CVE-2026-137909",
+  "CVE-2026-137910", "CVE-2026-137911", "CVE-2026-151018", "CVE-2026-151019",
+  "CVE-2026-151020", "CVE-2026-151021", "CVE-2026-151022", "CVE-2026-151023",
+  "CVE-2026-151024", "CVE-2026-151025", "CVE-2026-151026", "CVE-2026-151028",
+  "CVE-2026-151029", "CVE-2026-151030", "CVE-2026-151031", "CVE-2026-151032",
+  "CVE-2026-151033", "CVE-2026-151034", "CVE-2026-151035", "CVE-2026-151036",
+  "CVE-2026-151037", "CVE-2026-151038", "CVE-2026-151039", "CVE-2026-151040",
+  "CVE-2026-151041", "CVE-2026-151042", "CVE-2026-151043", "CVE-2026-151044",
+  "CVE-2026-151045",
+]
+comment = "Checked 2026-12-29: only Spotify uses this build, and it loads libavcodec and libavformat. 178 are fixed in 7.1.6: the commit NVD names or its cherry-pick is in the n7.1.6 tag, although NVD only gives a later version as the end of the range (for 30754, 40962, 96611, 107696, 125202, 125219, 125239 and 125249 the fix was found in the history; for 135709 the second commit NVD names is missing, and its message says it is not a security fix). 30 are in libavfilter, which Spotify does not load. The other 5 are not in our build: 66040 (EXIF code that came after 7.1), 125240 (JPEG XS decoder that came after 7.1), 125198 (Android), 30998 and 30999 (tools/zmqsend)."
+
+["raptor2-2.0.16"]
+cve = ["CVE-2024-57822", "CVE-2024-57823"]
+comment = "Checked 2026-12-29: not fixed in 2.0.16, but nothing here gives it a file to parse. Its only user is GStreamer's LADSPA plugin (through lrdf), which reads share/ladspa/rdf next to the directories in LADSPA_PATH. On framebook only the pipewire, wireplumber and filter-chain services set it, to an empty directory with no rdf files beside it; on flix nothing sets it. /usr/lib/ladspa does not exist. Check again if another package starts to use raptor2 or if services.pipewire.extraLadspaPackages is set."
