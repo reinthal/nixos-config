@@ -273,6 +273,7 @@ Config that only exists to dodge an upstream bug. Re-check on each
 | `pkgs.master.proton-vpn` | `home-manager/framebook.nix` | proton-vpn 4.22.0 fails the new `pythonMetadataCheckPhase` (its Python project is called `proton-vpn-gtk-app`). Go back to `pkgs.proton-vpn` | Fixed on nixpkgs master (`dontCheckPythonMetadata`); not in `nixpkgs-unstable` as of 2026-12-29 |
 | Patched `vulnix` | `pkgs/vulnix.nix`, used by `scripts/vulnix-scan.sh` | vulnix 1.12.5 does not see the patches of packages built with `__structuredAttrs`, so CVEs that nixpkgs has patched show up as open. Drop the patch, but keep the `productNames` and `upstreamVersions` tables: they make the scan cover packages that NVD lists under another name or version | Fixed upstream in [3596c69](https://github.com/nix-community/vulnix/commit/3596c6974446200e7f30af0c0f60b021044d0192), after 1.12.5 |
 | `jellyfin-ffmpeg` 8.1.4-1 | `overlays/default.nix` (`modifications`) | nixpkgs has 8.1.3-2; ffmpeg 8.1.4 fixes about 150 CVEs. The overlay turns itself off once nixpkgs has 8.1.4-1 or newer; delete it then | nixpkgs master still has 8.1.3-2 as of 2026-12-29 |
+| `marksman` on .NET 10 | `pkgs/neovim/marksman.nix` | nixpkgs builds marksman for .NET 9, which is end of life. It turns itself off once nixpkgs has marksman 2026-12-18, which is made for .NET 10; then delete the file and the `marksman` lines in `pkgs/neovim/default.nix` | nixpkgs master still has 2026-02-08 as of 2026-12-30 |
 
 ## Building the System
 

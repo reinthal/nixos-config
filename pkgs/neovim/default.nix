@@ -3,9 +3,15 @@
 {
   pkgs,
   nvf,
-}:
-(nvf.lib.neovimConfiguration {
-  inherit pkgs;
-  modules = [./config.nix];
-})
-.neovim
+}: let
+  inherit (pkgs) lib;
+  marksman = pkgs.callPackage ./marksman.nix {};
+in
+  (nvf.lib.neovimConfiguration {
+    inherit pkgs;
+    modules = [
+      ./config.nix
+      {vim.lsp.servers.marksman.cmd = lib.mkForce [(lib.getExe marksman) "server"];}
+    ];
+  })
+  .neovim
