@@ -21,11 +21,9 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
 
-    reinthalVim = {
-      url = "github:reinthal/neovim";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nvf.inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Builds pkgs/neovim. Pinned, see README "Pinned Items".
+    nvf.url = "github:notashelf/nvf/07b57ebc6c9e778c536ac0ff1b01fb18dc90239a";
+    nvf.inputs.nixpkgs.follows = "nixpkgs";
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     home-manager.url = "github:nix-community/home-manager/master";
@@ -63,7 +61,10 @@
       system: let
         pkgs = nixpkgs.legacyPackages.${system};
       in
-        import ./pkgs {inherit pkgs;}
+        import ./pkgs {
+          inherit pkgs;
+          inherit (inputs) nvf;
+        }
     );
 
     nixosConfigurations = {

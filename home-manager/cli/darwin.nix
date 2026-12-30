@@ -1,12 +1,9 @@
 {
   pkgs,
-  inputs,
   stateVersion,
   config,
   ...
-}: let
-  reinthalVim = inputs.reinthalVim.packages.${pkgs.stdenv.hostPlatform.system}.default;
-in {
+}: {
   home = {
     file.".inputrc".source = ../dotfiles/.inputrc;
 
@@ -23,7 +20,7 @@ in {
         tree
         nmap
         tcpdump
-        reinthalVim
+        local-pkgs.neovim # pkgs/neovim
         ripgrep
         tldr
         jq

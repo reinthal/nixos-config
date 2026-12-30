@@ -4,9 +4,7 @@
   stateVersion,
   config,
   ...
-}: let
-  reinthalVim = inputs.reinthalVim.packages.${pkgs.stdenv.hostPlatform.system}.default;
-in {
+}: {
   imports = [../scripts/cache-upload.nix];
 
   xdg = {
@@ -33,7 +31,7 @@ in {
         tree
         nmap
         tcpdump
-        reinthalVim
+        local-pkgs.neovim # pkgs/neovim
         ripgrep
         jq
         tree

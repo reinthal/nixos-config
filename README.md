@@ -30,6 +30,7 @@ my reproducible, declarative system setups for my linux machines.
 
 - **`modules/`** - Reusable NixOS and home-manager modules
 - **`pkgs/`** - Custom packages and fonts
+  - `neovim/` - My neovim, see [Neovim](#neovim)
 - **`overlays/`** - Package modifications
 - **`secrets/`** - SOPS-encrypted secrets
 
@@ -182,6 +183,34 @@ nix flake update home-manager
 nix flake update apple-silicon
 ```
 
+## Neovim
+
+My neovim is built with [nvf](https://github.com/notashelf/nvf). The settings
+are in `pkgs/neovim/config.nix`; the options are listed in the
+[nvf manual](https://nvf.notashelf.dev/options.html), which describes a newer
+nvf than the pinned one. It lived in its own repo,
+[reinthal/neovim](https://github.com/reinthal/neovim), until December 2026.
+
+Try a change without installing it:
+
+```sh
+nix run .#neovim
+```
+
+Without a clone of this repo:
+
+```sh
+nix run github:reinthal/nixos-config#neovim
+```
+
+Every host that uses `home-manager/cli` gets it as `pkgs.local-pkgs.neovim`.
+`flix` has the plain neovim from nixpkgs instead.
+
+nvf stays on a fixed commit, which keeps its options and most plugins the same.
+Neovim itself and the language servers come from nixpkgs and move with the daily
+flake update. To update nvf, change the commit in `flake.nix`, run
+`nix flake lock` and try the result with `nix run .#neovim`.
+
 ## Asahi fairydust kernel
 
 `nixbook` boots the upstream Asahi Linux
@@ -230,6 +259,7 @@ fix.
 
 | Input | Pinned rev | Reason | Upstream tracking |
 | ----- | ---------- | ------ | ----------------- |
+| `nvf` | `07b57ebc` (2026-05-29) | Kept at the commit the separate neovim repo had. The daily update would otherwise move it to nvf's main branch, where options get renamed and removed. The pin is in the URL in `flake.nix`, so `nix flake update` leaves it alone | [nvf release notes](https://nvf.notashelf.dev/release-notes.html); 26.12 replaces the `theme` options that `config.nix` uses |
 
 ### Temporary workarounds
 

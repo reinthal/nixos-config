@@ -1,8 +1,12 @@
 # Custom packages, that can be defined similarly to ones from nixpkgs
 # You can build them using 'nix build .#example' or (legacy) 'nix-build -A example'
-{pkgs ? (import ../nixpkgs.nix) {}}:
+{
+  pkgs ? (import ../nixpkgs.nix) {},
+  nvf,
+}:
 rec {
   custom-fonts = pkgs.callPackage ./fonts {};
+  neovim = import ./neovim {inherit pkgs nvf;};
   evilginx = pkgs.callPackage ./evilginx {};
   trim-screencast = pkgs.callPackage ./trim-screencast.nix {};
   setup-gpg-forward = pkgs.callPackage ./setup-gpg-forward.nix {};

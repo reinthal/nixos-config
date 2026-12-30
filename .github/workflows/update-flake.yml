@@ -14,7 +14,7 @@ name: Update flake inputs
 #
 # Pinned inputs: `nix flake update` advances every input. If a bump would break
 # the build it fails here (no commit) — re-pin by hand per README "Pinned Items"
-# and push. (No inputs are pinned today.) A pin needed for a reason OTHER than a
+# and push. (Only nvf is pinned today, by the commit in its URL.) A pin needed for a reason OTHER than a
 # build break would NOT be caught here, since the closure still builds.
 #
 # Note: the push to `flaked` uses GITHUB_TOKEN, so it does not itself trigger

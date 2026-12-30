@@ -4,7 +4,10 @@
   additions = final: super: {
     # nest everything under a namespace that's not likely to collide
     # with anything in nixpkgs
-    local-pkgs = import ../pkgs {pkgs = final;};
+    local-pkgs = import ../pkgs {
+      pkgs = final;
+      inherit (inputs) nvf;
+    };
   };
 
   # When applied, the nixpkgs-unstable set (same branch as the main nixpkgs,
