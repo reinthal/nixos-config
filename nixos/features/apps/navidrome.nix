@@ -1,36 +1,32 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
-  config.systemd.tmpfiles.rules = ["d /home/kog/.navidrome 770 kog users -"];
-  config.virtualisation.oci-containers.containers = {
-    navidrome = {
-      image = "deluan/navidrome:latest";
-      user = "1000:1000";
-      extraOptions = [
-        "--hostname"
-        "flix"
-      ];
-
-      ports = [
-        "8095:4533" # Navidrome web interface and API
-      ];
-
-      environment = {
-        PUID = "1000";
-        PGID = "1000";
-        ND_SCANINTERVAL = "1h";
-        ND_LOGLEVEL = "info";
-        ND_ENABLESHARING = "true";
-        ND_BASEURL = "https://music.reinthal.me";
-        ND_REVERSEPROXYWHITELIST = "10.22.10.18";
-      };
-
-      volumes = [
-        "/home/kog/.navidrome:/data" # Navidrome configuration and database
-        "/mnt/media/media/music:/music" # Music directory (read-only)
-      ];
+# Navidrome as a native NixOS service. Updates arrive with the daily flake
+# update. Does not start until scripts/migrate-flix-apps.sh has moved the data.
+{...}: {
+  services.navidrome = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      Address = "0.0.0.0";
+      Port = 8095;
+      BaseUrl = "https://music.reinthal.me";
+      EnableSharing = true;
+      LogLevel = "info";
+      Scanner.Schedule = "@every 1h";
+      ExtAuth.TrustedSources = "10.22.10.18";
     };
+    # kog owns the music on the NAS.
+    user = "kog";
+    group = "reinthal";
+  };
+
+  systemd.services.navidrome = {
+    # The database knows the library as /music (the old container's mount
+    # point), so the service sees it there too. Set through the environment
+    # because settings.MusicFolder would need /music to exist on the host.
+    environment.ND_MUSICFOLDER = "/music";
+    unitConfig = {
+      ConditionPathExists = "/var/lib/flix-migrated/navidrome";
+      RequiresMountsFor = ["/mnt/media"];
+    };
+    serviceConfig.BindReadOnlyPaths = ["/mnt/media/media/music:/music"];
   };
 }

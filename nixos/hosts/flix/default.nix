@@ -14,9 +14,10 @@
     ../../features/sops.nix
     ../../features/cli/default.nix
     ../../features/apps/jellyfin.nix
-    ../../features/apps/qbittorrent.nix
+    ../../features/apps/qbittorrent-native.nix
     ../../features/apps/podman.nix
     ../../features/apps/navidrome.nix
+    ../../features/apps/immich.nix
     inputs.home-manager.nixosModules.default
   ];
   fileSystems."/mnt/photos" = {
