@@ -58,13 +58,36 @@
       bumped = prev.jellyfin-ffmpeg.override {
         ffmpeg_8-full = ffmpeg // {override = args: ffmpeg.override (args // {inherit version source;});};
       };
+      current =
+        if prev.lib.versionOlder prev.jellyfin-ffmpeg.version version
+        then
+          bumped.overrideAttrs (old: {
+            # nixpkgs adds this backport on top of 8.1.3-2; 8.1.4-1 includes it.
+            patches = builtins.filter (p: !(prev.lib.hasInfix "preserve-display-matrix" (baseNameOf (toString p)))) old.patches;
+          })
+        else prev.jellyfin-ffmpeg;
     in
-      if prev.lib.versionOlder prev.jellyfin-ffmpeg.version version
+      # Fixes from FFmpeg master that are in no 8.1 release. This is outside the
+      # check above, so that they stay when nixpkgs gets 8.1.4-1 too. They stop at
+      # 8.1.5, where they may no longer apply; the CVE scan then shows what is
+      # still open. vulnix reads the CVE ids from the file names.
+      if prev.lib.versionOlder current.version "8.1.5"
       then
-        bumped.overrideAttrs (old: {
-          # nixpkgs adds this backport on top of 8.1.3-2; 8.1.4-1 includes it.
-          patches = builtins.filter (p: !(prev.lib.hasInfix "preserve-display-matrix" (baseNameOf (toString p)))) old.patches;
+        current.overrideAttrs (old: {
+          patches =
+            old.patches
+            ++ [
+              # 107678: append pssh boxes in place. The "-1" file is d1434518fb
+              # without its version and changelog hunks. Must come before "-2".
+              ./jellyfin-ffmpeg/CVE-2026-107678-1.patch
+              ./jellyfin-ffmpeg/CVE-2026-107678-2.patch # 71403a21b0
+              ./jellyfin-ffmpeg/CVE-2026-125224.patch # 90f5e61a1d, adapted to 8.1
+              ./jellyfin-ffmpeg/CVE-2026-125243.patch # 60bc31fcf6
+              ./jellyfin-ffmpeg/CVE-2026-151033.patch # 24f8e5dc69
+              ./jellyfin-ffmpeg/CVE-2026-107675.patch # 2b822b7fb6
+              ./jellyfin-ffmpeg/CVE-2026-135733.patch # d3f2940e0e
+            ];
         })
-      else prev.jellyfin-ffmpeg;
+      else current;
   };
 }

@@ -120,6 +120,13 @@
   };
   time.timeZone = "Europe/Stockholm";
 
+  # GNOME turns avahi-daemon on. CVE-2025-59529 (no fix upstream yet): any local
+  # program can block mDNS by filling this socket. Only nss-mdns and
+  # avahi-dnsconfd use it, and both are off here, so leave it to root. If you turn
+  # on services.avahi.nssmdns4 or nssmdns6, remove this line and the avahi-0.8
+  # entry in vulnix-whitelist.toml. Everything else talks to avahi over D-Bus.
+  systemd.sockets.avahi-daemon.socketConfig.SocketMode = "0600";
+
   # WORKAROUND (remove when upstream lands): the Intel Lunar Lake Bluetooth
   # controller (btintel_pcie) fails its suspend D-state transition and returns
   # -EBUSY, which aborts the whole system suspend ("Failed to put system to
