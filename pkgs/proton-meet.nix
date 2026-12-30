@@ -3,7 +3,7 @@
 # on nixpkgs' Electron instead of the bundled one.
 #
 # Version, hash and Electron major are pinned in ./proton-meet.json, bumped by
-# scripts/update-proton-meet.sh (run daily by .github/workflows/update-flake.yml).
+# scripts/update-proton-app.sh (run daily by .github/workflows/update-flake.yml).
 {
   lib,
   stdenvNoCC,

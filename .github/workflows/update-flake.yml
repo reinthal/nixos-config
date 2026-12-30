@@ -3,13 +3,15 @@ name: Update flake inputs
 # Weekly (and on demand): run `nix flake update`, build the framebook and flix
 # systems from the refreshed lock, sign + push their closures to the private B2 cache, and
 # only then commit the new flake.lock straight to `flaked` (the default branch).
-# The same run bumps Proton Meet (scripts/update-proton-meet.sh) and commits it with
-# the lock.
+# The same run bumps Proton Mail and Proton Meet (scripts/update-proton-app.sh) and
+# commits them with the lock.
 #
 # No pull request, no third-party action: the build IS the gate. The job is
 # fail-closed — if the updated lock doesn't build, it stops before committing,
 # so a broken update never reaches `flaked` and never reaches the daily
-# `system.autoUpgrade` on framebook or flix. Pushing the closures first also warms the
+# `system.autoUpgrade` on framebook or flix. Only a new Proton release that does not
+# build is left out instead: the rest is committed, and the job ends red so that
+# GitHub notifies. Pushing the closures first also warms the
 # B2 cache so that autoUpgrade substitutes instead of compiling.
 #
 # Pinned inputs: `nix flake update` advances every input. If a bump would break
@@ -81,17 +83,35 @@ jobs:
           echo "### flake.lock diff" >> "$GITHUB_STEP_SUMMARY"
           git --no-pager diff -- flake.lock | head -200 >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Update Proton Meet
-        # Bumps pkgs/proton-meet.json to Proton's latest Stable .deb (checked
-        # against Proton's published SHA-256). Gated by the build below: if
-        # the new release needs an Electron major nixpkgs doesn't have yet,
-        # the build fails and nothing is committed.
+      - name: Update Proton Mail and Proton Meet
+        id: proton
+        # Bumps pkgs/proton-{mail,meet}.json to Proton's latest Stable .deb
+        # (checked against Proton's published SHA-512) and builds each app on
+        # its own. If that fails, e.g. because the release needs an Electron
+        # major nixpkgs doesn't have yet, the app stays at its old version. That
+        # way it can't hold back the input updates; the last step reports it.
         run: |
-          set -euo pipefail
-          echo "### Proton Meet" >> "$GITHUB_STEP_SUMMARY"
+          set -uo pipefail
+          failed=()
+          {
+            echo "### Proton apps"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          update() { # <app> <package>
+            local pin=pkgs/proton-$1.json
+            if scripts/update-proton-app.sh "$1" | tee -a "$GITHUB_STEP_SUMMARY" &&
+              { git diff --quiet -- "$pin" ||
+                nix build -L --no-link ".#nixosConfigurations.framebook.pkgs.$2"; }; then
+              return
+            fi
+            git checkout -- "$pin"
+            failed+=("$1")
+            echo "proton-$1: update failed, kept $(jq -r .version "$pin")" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          update mail protonmail-desktop
+          update meet local-pkgs.proton-meet
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          scripts/update-proton-meet.sh | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "failed=${failed[*]}" >> "$GITHUB_OUTPUT"
 
       - name: Build framebook + flix systems from the new lock
         # Fail-closed: if the update doesn't build, the job stops here and
@@ -122,7 +142,7 @@ jobs:
           done
           rm -f "$keyfile"
 
-      - name: Commit updated lock + proton-meet pin to flaked
+      - name: Commit updated lock + Proton pins to flaked
         # Committed through the GraphQL API instead of `git commit` + push, so
         # GitHub signs it with its web-flow key. Machines only deploy commits
         # signed by the YubiKey or that key (nixos/features/deploy-checkout.nix);
@@ -132,20 +152,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          mail=pkgs/proton-mail.json
           meet=pkgs/proton-meet.json
-          if git diff --quiet -- flake.lock "$meet"; then
-            echo "flake.lock and $meet unchanged; nothing to commit"
+          if git diff --quiet -- flake.lock "$mail" "$meet"; then
+            echo "flake.lock, $mail and $meet unchanged; nothing to commit"
             exit 0
           fi
           # Only include files that changed; headline says what moved.
           parts=()
           adds='[]'
-          for f in flake.lock "$meet"; do
+          for f in flake.lock "$mail" "$meet"; do
             git diff --quiet -- "$f" && continue
             adds=$(jq -c --arg p "$f" --arg c "$(base64 -w0 "$f")" \
               '. + [{path: $p, contents: $c}]' <<<"$adds")
           done
           git diff --quiet -- flake.lock || parts+=("update inputs")
+          git diff --quiet -- "$mail" || parts+=("update proton-mail $(jq -r .version "$mail")")
           git diff --quiet -- "$meet" || parts+=("update proton-meet $(jq -r .version "$meet")")
           joined=$(IFS=,; echo "${parts[*]}")
           headline="chore(flake): ${joined//,/, }"
@@ -166,3 +188,12 @@ jobs:
               fileChanges: {additions: $adds}
             }}}' \
             | gh api graphql --input -
+
+      - name: Report Proton updates that failed
+        # After the commit, so that everything else is already on flaked.
+        if: steps.proton.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.proton.outputs.failed }}
+        run: |
+          echo "::error::Proton update failed for: $FAILED. See the Update Proton Mail and Proton Meet step."
+          exit 1
