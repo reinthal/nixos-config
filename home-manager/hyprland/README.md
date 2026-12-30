@@ -80,6 +80,7 @@ This document lists all keybindings configured in `hyprland.nix`.
 
 | Keybind | Action |
 |---------|--------|
+| `ALT + Space` | Switch keyboard layout between US and Swedish (left Alt; shown in the bar) |
 | `SUPER + B` | Change wallpaper |
 | `CTRL SUPER + Q` | Lock screen (swaylock) |
 | `CTRL SUPER + G` | Toggle gamemode |
