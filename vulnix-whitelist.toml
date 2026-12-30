@@ -294,3 +294,7 @@ comment = "Checked 2026-12-30: the bug is in the NuGet package System.Formats.Cb
 ["cfitsio-4.7.0"]
 cve = ["CVE-2026-111124", "CVE-2026-111125"]
 comment = "Checked 2026-12-30: real in 4.7.0 and fixed in 4.8.0, but nothing here can reach it. Only vips uses cfitsio, and only appstream's asc-mediaworker uses vips. That worker blocks the FITS loader. Check again if another package that uses cfitsio or vips is added."
+
+["avahi-0.8"]
+cve = ["CVE-2025-59529"]
+comment = "Checked 2026-12-30: a local program can fill avahi-daemon's socket. flix does not run the daemon. On framebook only root can open the socket (systemd.sockets.avahi-daemon in nixos/hosts/framebook/default.nix). Remove this entry if that setting goes or if nssmdns is turned on."
