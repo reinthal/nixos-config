@@ -54,6 +54,8 @@ systems.
 - `darwin/` - macOS/nix-darwin system configuration
 - `modules/` - Reusable nixos/ and home-manager/ modules
 - `pkgs/` - Custom packages (accessed as `pkgs.local-pkgs.<name>`)
+  - `pkgs/neovim/` - Neovim built with nvf, settings in `config.nix`. Run it with
+    `nix run .#neovim`
 - `overlays/` - Package modifications and channel overlays
 - `secrets/` - SOPS-encrypted secrets
 

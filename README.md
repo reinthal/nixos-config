@@ -30,6 +30,7 @@ my reproducible, declarative system setups for my linux machines.
 
 - **`modules/`** - Reusable NixOS and home-manager modules
 - **`pkgs/`** - Custom packages and fonts
+  - `neovim/` - My neovim, see [Neovim](#neovim)
 - **`overlays/`** - Package modifications
 - **`secrets/`** - SOPS-encrypted secrets
 
@@ -182,6 +183,34 @@ nix flake update home-manager
 nix flake update apple-silicon
 ```
 
+## Neovim
+
+My neovim is built with [nvf](https://github.com/notashelf/nvf). The settings
+are in `pkgs/neovim/config.nix`; the options are listed in the
+[nvf manual](https://nvf.notashelf.dev/options.html), which describes a newer
+nvf than the pinned one. It lived in its own repo,
+[reinthal/neovim](https://github.com/reinthal/neovim), until December 2026.
+
+Try a change without installing it:
+
+```sh
+nix run .#neovim
+```
+
+Without a clone of this repo:
+
+```sh
+nix run github:reinthal/nixos-config#neovim
+```
+
+Every host that uses `home-manager/cli` gets it as `pkgs.local-pkgs.neovim`.
+`flix` has the plain neovim from nixpkgs instead.
+
+nvf stays on a fixed commit, which keeps its options and most plugins the same.
+Neovim itself and the language servers come from nixpkgs and move with the daily
+flake update. To update nvf, change the commit in `flake.nix`, run
+`nix flake lock` and try the result with `nix run .#neovim`.
+
 ## Asahi fairydust kernel
 
 `nixbook` boots the upstream Asahi Linux
@@ -230,6 +259,7 @@ fix.
 
 | Input | Pinned rev | Reason | Upstream tracking |
 | ----- | ---------- | ------ | ----------------- |
+| `nvf` | `07b57ebc` (2026-05-29) | Kept at the commit the separate neovim repo had. The daily update would otherwise move it to nvf's main branch, where options get renamed and removed. The pin is in the URL in `flake.nix`, so `nix flake update` leaves it alone | [nvf release notes](https://nvf.notashelf.dev/release-notes.html); 26.12 replaces the `theme` options that `config.nix` uses |
 
 ### Temporary workarounds
 
@@ -245,6 +275,7 @@ Config that only exists to dodge an upstream bug. Re-check on each
 | `jellyfin-ffmpeg` 8.1.4-1 | `overlays/default.nix` (`modifications`) | nixpkgs has 8.1.3-2; ffmpeg 8.1.4 fixes about 150 CVEs. The overlay turns itself off once nixpkgs has 8.1.4-1 or newer; delete it then | On nixpkgs master; not in `nixpkgs-unstable` as of 2026-12-30 |
 | `jellyfin-ffmpeg` CVE patches | `overlays/default.nix` (`modifications`), `overlays/jellyfin-ffmpeg/` | Fixes for 6 CVEs that are on FFmpeg master but in no 8.1 release; a crafted media file can trigger 4 of them in Jellyfin. The patches turn themselves off at 8.1.5; delete them then, and check in the CVE scan that 8.1.5 has the fixes | FFmpeg `release/8.1` has none of them as of 2026-12-30 |
 | avahi socket for root only | `nixos/hosts/framebook/default.nix` (`systemd.sockets.avahi-daemon`) | CVE-2025-59529: a local program can block mDNS by filling the socket | [avahi PR #975](https://github.com/avahi/avahi/pull/975), a draft as of 2026-12-30 |
+| `marksman` on .NET 10 | `pkgs/neovim/marksman.nix` | nixpkgs builds marksman for .NET 9, which is end of life. It turns itself off once nixpkgs has marksman 2026-12-18, which is made for .NET 10; then delete the file and the `marksman` lines in `pkgs/neovim/default.nix` | nixpkgs master still has 2026-02-08 as of 2026-12-30 |
 
 ## Building the System
 
