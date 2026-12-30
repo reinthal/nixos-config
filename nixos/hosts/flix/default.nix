@@ -81,6 +81,9 @@
 
   nixpkgs.config.allowUnfree = true;
   programs.zsh.enable = true;
+  # Lets generic Linux binaries run, e.g. the Claude Code build that the Claude
+  # desktop app installs in ~/.claude/remote for SSH sessions.
+  programs.nix-ld.enable = true;
   time.timeZone = "Europe/Stockholm";
   system.stateVersion = "24.11"; # Did you read the comment?
 }
