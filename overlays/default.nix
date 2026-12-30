@@ -93,24 +93,31 @@
         })
       else current;
 
-    # nixpkgs still has 1.16.1. On Linux the app does not update itself and shows
-    # a "please update" banner as soon as Proton has a newer release. Applies only
-    # while nixpkgs is older; see README "Temporary workarounds".
+    # On Linux the app does not update itself and shows a "please update" banner
+    # as soon as Proton has a newer release, often weeks before nixpkgs. The daily
+    # update keeps the version and hash in proton-mail.json at Proton's latest
+    # release (scripts/update-proton-app.sh). Applies only while nixpkgs is older.
     protonmail-desktop = let
-      version = "1.17.0";
+      pin = prev.lib.importJSON ../pkgs/proton-mail.json;
       old = prev.protonmail-desktop;
+      # nixpkgs' build has the name of the app's main file for its own version.
+      # Proton renamed it in 1.17.0, so take the name from package.json.
+      mainFile = ''"tmp/$(jq -r .main tmp/package.json)"'';
     in
-      if prev.stdenv.hostPlatform.isLinux && prev.lib.versionOlder old.version version
+      if prev.stdenv.hostPlatform.isLinux && prev.lib.versionOlder old.version pin.version
       then
         old.overrideAttrs (attrs: {
-          inherit version;
+          inherit (pin) version;
           src = final.fetchurl {
-            url = "https://proton.me/download/mail/linux/${version}/ProtonMail-desktop-beta.deb";
-            # Same file as the SHA-512 in https://proton.me/download/mail/linux/version.json
-            hash = "sha256-C2bo4l62bLzl1+iILG7rgpZ2BoGV3285Jd9eTOFSpgc=";
+            url = "https://proton.me/download/mail/linux/${pin.version}/ProtonMail-desktop-beta.deb";
+            inherit (pin) hash;
           };
-          # 1.17.0 renamed the main bundle from index.js to index.cjs.
-          preInstall = builtins.replaceStrings ["main/index.js"] ["main/index.cjs"] attrs.preInstall;
+          nativeBuildInputs = attrs.nativeBuildInputs ++ [final.jq];
+          preInstall =
+            builtins.replaceStrings
+            ["tmp/.webpack/main/index.js" "tmp/.webpack/main/index.cjs"]
+            [mainFile mainFile]
+            attrs.preInstall;
         })
       else old;
   };
