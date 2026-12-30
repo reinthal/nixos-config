@@ -298,3 +298,7 @@ comment = "Checked 2026-12-30: real in 4.7.0 and fixed in 4.8.0, but nothing her
 ["avahi-0.8"]
 cve = ["CVE-2025-59529"]
 comment = "Checked 2026-12-30: a local program can fill avahi-daemon's socket. flix does not run the daemon. On framebook only root can open the socket (systemd.sockets.avahi-daemon in nixos/hosts/framebook/default.nix). Remove this entry if that setting goes or if nssmdns is turned on."
+
+["xorg-server-21.1.25"]
+cve = ["CVE-2023-5574"]
+comment = "Checked 2026-12-30: a use-after-free in Xvfb with several screens (Zaphod mode); upstream plans no fix. framebook has no X server any more (services.xserver.enable in nixos/hosts/framebook/default.nix). The package is only on disk because GNOME links libgdm, which contains the paths of X and Xorg, and gdm is off, so Xvfb is not in PATH. nixbook, which CI does not scan, still has the X server on, but nothing starts Xvfb there either. Remove this entry if something does."

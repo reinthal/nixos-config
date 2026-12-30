@@ -57,6 +57,7 @@
     vscode = "visual_studio_code";
     vscodium = "visual_studio_code";
     xorg-server = "x_server";
+    xvfb = "x_server";
     zstd = "zstandard";
   };
 
