@@ -8,18 +8,21 @@ set -uo pipefail
 #   scripts/vulnix-scan.sh                 # build + scan this host's flake config
 #   scripts/vulnix-scan.sh framebook       # build + scan another host
 #   scripts/vulnix-scan.sh --system        # scan the running /run/current-system
+#   scripts/vulnix-scan.sh -f <flake> flix # scan a host as another commit has it
 #   scripts/vulnix-scan.sh -o out.json relay   # also keep the raw vulnix JSON
 #
-# Applies vulnix-whitelist.toml from the repo root if it exists.
+# Applies vulnix-whitelist.toml from the repo root if it exists. With -f, the
+# vulnix and the whitelist still come from this checkout.
 # Exit code follows vulnix: 0 nothing found, 2 vulnerabilities found, else error.
 
 usage() {
-  sed -n '4,14p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '4,17p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 host="$(hostname)"
 json_out=""
+flake="$REPO_DIR"
 system=false
 
 while [[ $# -gt 0 ]]; do
@@ -27,6 +30,7 @@ while [[ $# -gt 0 ]]; do
     -h | --help) usage; exit 0 ;;
     -s | --system) system=true ;;
     -o | --output) json_out="$2"; shift ;;
+    -f | --flake) flake="$2"; shift ;;
     -*) echo "unknown option: $1" >&2; usage >&2; exit 1 ;;
     *) host="$1" ;;
   esac
@@ -42,7 +46,7 @@ if $system; then
 else
   # The out-link is a GC root, so the closure stays valid while vulnix reads it.
   nix build -L --out-link "$tmp/result" \
-    "$REPO_DIR#nixosConfigurations.$host.config.system.build.toplevel" || exit 1
+    "$flake#nixosConfigurations.$host.config.system.build.toplevel" || exit 1
   target="$tmp/result"
   label="$host"
 fi

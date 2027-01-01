@@ -21,7 +21,8 @@ name: Update flake inputs
 #
 # Note: the push to `flaked` uses GITHUB_TOKEN, so it does not itself trigger
 # other workflows (e.g. asahi-fairydust-kernel). Run those by hand
-# (workflow_dispatch) or a later human push if a lock bump needs them.
+# (workflow_dispatch) or a later human push if a lock bump needs them. Only
+# release.yml is started from here, at the end.
 #
 # Secrets live in GitHub environment `god` (same as asahi-fairydust-kernel.yml):
 #   NIX_SIGNING_KEY       CI signing key `reinthal-nix-store-ci`
@@ -33,12 +34,15 @@ on:
     - cron: "0 4 * * *" # daily 04:00 UTC
   workflow_dispatch:
 
+# Shared with release.yml: both commit to flaked, and a commit fails if the
+# branch moved in the meantime.
 concurrency:
-  group: update-flake
-  cancel-in-progress: true
+  group: commit-to-flaked
+  cancel-in-progress: false
 
 permissions:
   contents: write
+  actions: write # to start release.yml
 
 env:
   CACHE_URL: "s3://reinthal-nix-store?endpoint=s3.eu-central-003.backblazeb2.com&scheme=https&region=eu-central-003"
@@ -188,6 +192,14 @@ jobs:
               fileChanges: {additions: $adds}
             }}}' \
             | gh api graphql --input -
+
+      - name: Start the release
+        # release.yml gives the update a version and lists the CVEs it fixed. It
+        # waits for this run to end. The commit above does not start it: a push
+        # with GITHUB_TOKEN starts no workflow.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref flaked
 
       - name: Report Proton updates that failed
         # After the commit, so that everything else is already on flaked.

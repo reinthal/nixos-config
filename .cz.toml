@@ -1,0 +1,71 @@
+# Versions, tags and CHANGELOG.md, made by commitizen in
+# .github/workflows/release.yml. See README "Releases".
+[tool.commitizen]
+name = "cz_customize"
+version = "1.0.0"
+version_scheme = "semver2"
+tag_format = "v$version"
+bump_message = "bump: version $current_version → $new_version"
+update_changelog_on_bump = true
+
+[tool.commitizen.customize]
+# major: a new NixOS release. minor: a new kernel or Hyprland release. patch:
+# updates, security fixes and every other change that reaches a machine. Other
+# types (docs, ci, chore, ...) make no release and are not in the changelog.
+bump_pattern = '^((nixos|kernel|hyprland|security|action|feat|fix|perf|refactor|revert|chore\(flake\))(\([^()]*\))?!?):'
+bump_map = { '^nixos' = "MAJOR", '^(kernel|hyprland)' = "MINOR", '^.' = "PATCH" }
+
+# The scope of an entry can be a host. nixos/features/changelog.nix then shows it
+# on that host only. A paragraph in a commit's body that starts with a type counts
+# as an entry too.
+commit_parser = '^(?P<change_type>nixos|kernel|hyprland|security|action|feat|fix|perf|refactor|revert|chore(?=\(flake\)))(\((?P<scope>[^()]*)\))?!?:\s(?P<message>.*)'
+changelog_pattern = '^(nixos|kernel|hyprland|security|action|feat|fix|perf|refactor|revert|chore\(flake\)|bump)(\([^()]*\))?!?:'
+# The login notice shows the first three sections.
+change_type_order = ["Action needed", "New releases", "Security", "Added", "Fixed", "Changed", "Updated"]
+
+schema = "<type>(<scope>): <subject>"
+schema_pattern = '(?s)^(nixos|kernel|hyprland|security|action|feat|fix|perf|refactor|revert|docs|style|test|build|ci|chore|bump)(\([^()]+\))?!?: [^\n]+(\n\n.*)?$'
+example = "security(flix): patch 6 CVEs in jellyfin-ffmpeg"
+message_template = "{{type}}{% if scope %}({{scope}}){% endif %}: {{subject}}{% if action %}\n\naction{% if scope %}({{scope}}){% endif %}: {{action}}{% endif %}"
+
+[tool.commitizen.customize.change_type_map]
+action = "Action needed"
+nixos = "New releases"
+kernel = "New releases"
+hyprland = "New releases"
+security = "Security"
+feat = "Added"
+fix = "Fixed"
+perf = "Changed"
+refactor = "Changed"
+revert = "Changed"
+chore = "Updated"
+
+[[tool.commitizen.customize.questions]]
+type = "list"
+name = "type"
+message = "What kind of change is it?"
+choices = [
+  { value = "feat", name = "feat: something new" },
+  { value = "fix", name = "fix: a bug" },
+  { value = "security", name = "security: a vulnerability; shown at login" },
+  { value = "refactor", name = "refactor: same behaviour, other code" },
+  { value = "chore", name = "chore: upkeep; no release" },
+  { value = "docs", name = "docs: documentation; no release" },
+  { value = "ci", name = "ci: GitHub workflows; no release" },
+]
+
+[[tool.commitizen.customize.questions]]
+type = "input"
+name = "scope"
+message = "Scope, such as a host (Enter for none):"
+
+[[tool.commitizen.customize.questions]]
+type = "input"
+name = "subject"
+message = "What changes, in one line:"
+
+[[tool.commitizen.customize.questions]]
+type = "input"
+name = "action"
+message = "Anything to do by hand after the update? Shown at login (Enter for nothing):"

@@ -13,6 +13,7 @@ rec {
   hyprland-keybindings-menu = pkgs.callPackage ./hyprland-keybindings-menu.nix {};
   proton-meet = pkgs.callPackage ./proton-meet.nix {};
   vulnix = pkgs.callPackage ./vulnix.nix {};
+  commitizen = pkgs.callPackage ./commitizen.nix {};
   timer-bar = pkgs.callPackage ./timer-bar.nix {
     workMinutes = 30;
     restMinutes = 10;
