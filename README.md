@@ -320,6 +320,7 @@ Config that only exists to dodge an upstream bug. Re-check on each
 | Patched `commitizen` | `pkgs/commitizen.nix`, used by `scripts/release.sh` | commitizen 4.19.4 asks for `deprecated` below 2, nixpkgs has 3, so it does not build; two snapshot tests also fail with the newer pytest-regressions. Go back to `pkgs.commitizen` | [nixpkgs #607918](https://github.com/NixOS/nixpkgs/issues/607918), open as of 2027-01-01 |
 | avahi socket for root only | `nixos/hosts/framebook/default.nix` (`systemd.sockets.avahi-daemon`) | CVE-2025-59529: a local program can block mDNS by filling the socket | [avahi PR #975](https://github.com/avahi/avahi/pull/975), a draft as of 2026-12-30 |
 | `marksman` on .NET 10 | `pkgs/neovim/marksman.nix` | nixpkgs builds marksman for .NET 9, which is end of life. It turns itself off once nixpkgs has marksman 2026-12-18, which is made for .NET 10; then delete the file and the `marksman` lines in `pkgs/neovim/default.nix` | nixpkgs master still has 2026-02-08 as of 2026-12-30 |
+| Patched `power-profiles-daemon` | `nixos/features/performance-on-ac.nix` | After a reboot, 0.30 forgets the saved profile when a hold ends, so unplugging framebook would always give balanced. The patch turns itself off at the next release; delete it then | Fixed upstream in [96e23f2b](https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/commit/96e23f2b3cec3b158230a4354e5fc2733e5b6e73), after 0.30 |
 
 ## Building the System
 

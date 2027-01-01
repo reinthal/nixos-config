@@ -46,6 +46,8 @@
     # lanzaboote (signed UKIs); see the enrollment steps in the file
     ../../features/secure-boot.nix
     ../../features/fingerprint.nix
+    # performance power profile while plugged in
+    ../../features/performance-on-ac.nix
     # least-privilege: sudo (wheel-only), nix-daemon (wheel-only), no root login
     ../../features/hardening.nix
 
