@@ -294,6 +294,12 @@ is needed to run the installed kernel. `changelog` shows the whole file, and
 `rm ~/.local/state/nixos-config/changelog-seen` brings the notes back at the next
 login. The version is part of the name in the boot menu.
 
+### Logo and version in new shells
+
+`nixos/features/fastfetch.nix` shows the NixOS logo with the version of this config
+in each new terminal and SSH login, once per terminal. When a login has security
+news, that is shown instead. `fastfetch` shows it again at any time.
+
 ## Pinned Items
 
 Inputs held back from `nix flake update` because the latest upstream rev breaks
