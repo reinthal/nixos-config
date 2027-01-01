@@ -1,3 +1,9 @@
+## v1.0.2 (2027-01-01)
+
+### Added
+
+- **framebook**: use the performance power profile while plugged in
+
 ## v1.0.1 (2027-01-01)
 
 ### Added
