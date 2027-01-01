@@ -1,0 +1,200 @@
+Add com.wayle.Shell1.OsdSlider, which shows the OSD with a label, an icon and a
+value from another program. wayle itself only shows what it tracks: audio
+devices, /sys/class/backlight and the lock keys. Used by
+pkgs/monitor-brightness.nix for external monitors.
+
+diff --git a/crates/wayle-shell/src/services/shell_ipc/dbus.rs b/crates/wayle-shell/src/services/shell_ipc/dbus.rs
+index 4483872..c894e2a 100644
+--- a/crates/wayle-shell/src/services/shell_ipc/dbus.rs
++++ b/crates/wayle-shell/src/services/shell_ipc/dbus.rs
+@@ -2,7 +2,10 @@
+ 
+ use zbus::{fdo, interface};
+ 
+-use super::{bar::BarVisibility, state::ShellIpcState};
++use super::{
++    bar::BarVisibility,
++    state::{OsdSlider, ShellIpcState},
++};
+ 
+ /// D-Bus daemon that dispatches shell commands to domain handlers.
+ pub(crate) struct ShellIpcDaemon {
+@@ -36,6 +39,15 @@ impl ShellIpcDaemon {
+         self.bar.toggle(monitor)
+     }
+ 
++    /// Shows the OSD with a slider from 0 to 100.
++    pub async fn osd_slider(&self, label: String, icon: String, percentage: f64) {
++        self.state.osd_slider.replace(Some(OsdSlider {
++            label,
++            icon,
++            percentage: percentage.clamp(0.0, 100.0),
++        }));
++    }
++
+     /// Currently hidden monitor connectors.
+     #[zbus(property)]
+     pub async fn bar_hidden(&self) -> Vec<String> {
+diff --git a/crates/wayle-shell/src/services/shell_ipc/mod.rs b/crates/wayle-shell/src/services/shell_ipc/mod.rs
+index d84dd97..ab78ede 100644
+--- a/crates/wayle-shell/src/services/shell_ipc/mod.rs
++++ b/crates/wayle-shell/src/services/shell_ipc/mod.rs
+@@ -10,7 +10,7 @@ mod error;
+ mod state;
+ 
+ pub use error::Error;
+-pub use state::ShellIpcState;
++pub use state::{OsdSlider, ShellIpcState};
+ use tracing::info;
+ use wayle_ipc::shell_ipc::{SERVICE_NAME, SERVICE_PATH};
+ use zbus::Connection;
+diff --git a/crates/wayle-shell/src/services/shell_ipc/state.rs b/crates/wayle-shell/src/services/shell_ipc/state.rs
+index 9fdaf9f..b971020 100644
+--- a/crates/wayle-shell/src/services/shell_ipc/state.rs
++++ b/crates/wayle-shell/src/services/shell_ipc/state.rs
+@@ -15,6 +15,24 @@ pub struct ShellIpcState {
+     /// All active monitor connectors. Updated by the shell when bars are
+     /// created or destroyed.
+     pub connectors: Property<Vec<String>>,
++
++    /// Latest slider another program asked the OSD to show. Written with
++    /// [`Property::replace`], so that the same value shows the OSD again.
++    pub osd_slider: Property<Option<OsdSlider>>,
++}
++
++/// A slider for the OSD whose value wayle does not track itself, such as the
++/// brightness of an external monitor.
++#[derive(Debug, Clone)]
++pub struct OsdSlider {
++    /// Text next to the icon.
++    pub label: String,
++
++    /// Icon name.
++    pub icon: String,
++
++    /// Position of the slider, from 0 to 100.
++    pub percentage: f64,
+ }
+ 
+ impl ShellIpcState {
+@@ -22,6 +40,7 @@ impl ShellIpcState {
+         Self {
+             hidden_bars: Property::new(HashSet::new()),
+             connectors: Property::new(Vec::new()),
++            osd_slider: Property::new(None),
+         }
+     }
+ }
+diff --git a/crates/wayle-shell/src/shell/mod.rs b/crates/wayle-shell/src/shell/mod.rs
+index a2e1a66..86bced0 100644
+--- a/crates/wayle-shell/src/shell/mod.rs
++++ b/crates/wayle-shell/src/shell/mod.rs
+@@ -201,6 +201,7 @@ fn create_osd(services: &ShellServices) -> Option<Controller<Osd>> {
+                 config: services.config.clone(),
+                 audio: services.audio.clone(),
+                 brightness: services.brightness.clone(),
++                ipc: services.shell_ipc.state(),
+             })
+             .detach(),
+     )
+diff --git a/crates/wayle-shell/src/shell/osd/messages.rs b/crates/wayle-shell/src/shell/osd/messages.rs
+index e39a68a..2594f82 100644
+--- a/crates/wayle-shell/src/shell/osd/messages.rs
++++ b/crates/wayle-shell/src/shell/osd/messages.rs
+@@ -7,10 +7,13 @@ use wayle_audio::{
+ use wayle_brightness::{BacklightDevice, BrightnessService};
+ use wayle_config::ConfigService;
+ 
++use crate::services::shell_ipc::{OsdSlider, ShellIpcState};
++
+ pub(crate) struct OsdInit {
+     pub(crate) config: Arc<ConfigService>,
+     pub(crate) audio: Option<Arc<AudioService>>,
+     pub(crate) brightness: Option<Arc<BrightnessService>>,
++    pub(crate) ipc: ShellIpcState,
+ }
+ 
+ #[derive(Debug, Clone)]
+@@ -41,6 +44,7 @@ pub(crate) enum OsdCmd {
+     BrightnessDeviceChanged(Option<Arc<BacklightDevice>>),
+     BrightnessChanged,
+     ToggleChanged(ToggleEvent),
++    SliderRequested(OsdSlider),
+ }
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+diff --git a/crates/wayle-shell/src/shell/osd/mod.rs b/crates/wayle-shell/src/shell/osd/mod.rs
+index 451abac..eb02986 100644
+--- a/crates/wayle-shell/src/shell/osd/mod.rs
++++ b/crates/wayle-shell/src/shell/osd/mod.rs
+@@ -176,7 +176,13 @@ impl Component for Osd {
+ 
+         let widgets = view_output!();
+ 
+-        watchers::spawn(&sender, &init.config, &init.audio, &init.brightness);
++        watchers::spawn(
++            &sender,
++            &init.config,
++            &init.audio,
++            &init.brightness,
++            &init.ipc,
++        );
+ 
+         ComponentParts { model, widgets }
+     }
+@@ -226,6 +232,17 @@ impl Component for Osd {
+             OsdCmd::ToggleChanged(toggle) => {
+                 self.handle_toggle_changed(toggle, &sender, root);
+             }
++
++            OsdCmd::SliderRequested(slider) => {
++                let event = OsdEvent::Slider {
++                    label: slider.label,
++                    icon: slider.icon,
++                    percentage: slider.percentage,
++                    muted: false,
++                };
++
++                self.show_event(event, &sender, root);
++            }
+         }
+     }
+ }
+diff --git a/crates/wayle-shell/src/shell/osd/watchers.rs b/crates/wayle-shell/src/shell/osd/watchers.rs
+index 713226e..5376a9a 100644
+--- a/crates/wayle-shell/src/shell/osd/watchers.rs
++++ b/crates/wayle-shell/src/shell/osd/watchers.rs
+@@ -16,6 +16,7 @@ use super::{
+     messages::{OsdCmd, ToggleEvent},
+     toggles,
+ };
++use crate::services::shell_ipc::ShellIpcState;
+ 
+ const VOLUME_THROTTLE: Duration = Duration::from_millis(30);
+ 
+@@ -24,6 +25,7 @@ pub(super) fn spawn(
+     config: &Arc<ConfigService>,
+     audio: &Option<Arc<AudioService>>,
+     brightness: &Option<Arc<BrightnessService>>,
++    ipc: &ShellIpcState,
+ ) {
+     spawn_config_watcher(sender, config);
+ 
+@@ -36,6 +38,17 @@ pub(super) fn spawn(
+     }
+ 
+     spawn_toggle_watchers(sender);
++    spawn_slider_request_watcher(sender, ipc);
++}
++
++fn spawn_slider_request_watcher(sender: &ComponentSender<Osd>, ipc: &ShellIpcState) {
++    let slider = ipc.osd_slider.clone();
++
++    watch!(sender, [slider.watch()], |out| {
++        if let Some(slider) = slider.get() {
++            let _ = out.send(OsdCmd::SliderRequested(slider));
++        }
++    });
+ }
+ 
+ fn spawn_config_watcher(sender: &ComponentSender<Osd>, config: &Arc<ConfigService>) {
