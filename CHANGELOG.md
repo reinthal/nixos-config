@@ -1,3 +1,9 @@
+## v1.0.5 (2027-01-01)
+
+### Added
+
+- **framebook**: show the external monitor's brightness in wayle's on-screen bar
+
 ## v1.0.4 (2027-01-01)
 
 ### Action needed
