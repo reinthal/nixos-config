@@ -7,6 +7,7 @@
   imports =
     [
       ./cli/aligned-intelligence.nix
+      ./gpg/forwarded.nix
       ./sops.nix
     ];
 

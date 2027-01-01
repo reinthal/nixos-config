@@ -81,7 +81,8 @@ in {
       # its internal IP.
       # Same auth as build. The gpg-agent RemoteForward rides the end-to-end
       # session, so the jump host never sees the forwarded socket.
-      "aligned-intelligence" =
+      # Also by address, for `ssh -J root@pve.aligned-intelligence.eu 10.99.1.50`.
+      "aligned-intelligence 10.99.1.50" =
         forwardTo 1000
         // {
           HostName = "10.99.1.50";
