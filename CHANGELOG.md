@@ -1,3 +1,9 @@
+## v1.0.1 (2027-01-01)
+
+### Added
+
+- **framebook**: control the external monitor's brightness from the keyboard
+
 ## v1.0.0 (2027-01-01)
 
 The first numbered version. It has what changed since 29 December 2026.
