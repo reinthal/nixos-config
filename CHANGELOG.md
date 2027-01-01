@@ -1,3 +1,9 @@
+## v1.0.3 (2027-01-01)
+
+### Added
+
+- show the NixOS logo and the version of this config in new shells
+
 ## v1.0.2 (2027-01-01)
 
 ### Added

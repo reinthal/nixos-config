@@ -2,7 +2,7 @@
 # .github/workflows/release.yml. See README "Releases".
 [tool.commitizen]
 name = "cz_customize"
-version = "1.0.2"
+version = "1.0.3"
 version_scheme = "semver2"
 tag_format = "v$version"
 bump_message = "bump: version $current_version → $new_version"
