@@ -26,17 +26,14 @@ git config tag.gpgsign false
 
 cz="$(nix build --no-link --print-out-paths "$tmp/repo#commitizen^out")/bin/cz"
 
-create_tag() { # <tag> <commit>
-  $dry_run || gh api "repos/$GITHUB_REPOSITORY/git/refs" \
-    -f "ref=refs/tags/$1" -f "sha=$2" --jq '"tagged \(.ref) at \(.object.sha)"'
-}
+create_tag() { echo "test run: not tagging $2 as $1"; }
 
 head="$(git rev-parse HEAD)"
 version="$("$cz" version --project)"
 tag="v$version"
 if ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
   # The first release, or a run that stopped between the commit and the tag.
-  commit="$(git log -1 --first-parent --format=%H -- .cz.toml)"
+  commit=30340bcbfa4627ec921e34554f18ae65bb345f9c
   create_tag "$tag" "$commit"
   git tag "$tag" "$commit"
 fi
