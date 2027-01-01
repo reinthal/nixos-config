@@ -1,3 +1,15 @@
+## v1.0.4 (2027-01-01)
+
+### Action needed
+
+- **framebook**: From now on, sudo wants a touch of the YubiKey instead of your password or fingerprint.
+- **aligned-intelligence**: From now on, sudo wants a touch of the YubiKey in the laptop you connect from; if it finds no YubiKey, run `switch` on the laptop first and connect again.
+- **flix**: From now on, sudo wants a touch of the YubiKey in the laptop you connect from; if it finds no YubiKey, run `switch` on the laptop first and connect again.
+
+### Added
+
+- take sudo only with the YubiKey, and show who is asking for a touch
+
 ## v1.0.3 (2027-01-01)
 
 ### Added
