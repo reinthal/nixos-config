@@ -1,0 +1,83 @@
+name: Release
+
+# Gives every change that reaches a machine a version: runs scripts/release.sh,
+# which compares framebook and flix with the last tag (new NixOS, kernel and
+# Hyprland releases, fixed CVEs), and lets commitizen write the next version to
+# .cz.toml, its section to CHANGELOG.md, and the tag. See README "Releases".
+#
+# Runs on every push to flaked. A push made with GITHUB_TOKEN does not start
+# workflows, so update-flake.yml starts this one when it is done. For the same
+# reason the release commit does not start it again.
+#
+# If it fails, nothing is released and deploys go on as usual; the next run
+# compares with the same tag and catches up. No secrets needed.
+
+on:
+  push:
+    branches: [flaked]
+  workflow_dispatch:
+
+# Shared with update-flake.yml: both commit to flaked, and a commit fails if the
+# branch moved in the meantime.
+concurrency:
+  group: commit-to-flaked
+  cancel-in-progress: false
+  queue: max # or a new run cancels the waiting one
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Version, changelog and tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Free runner disk space
+        # framebook and flix, each as of the last tag and as of now.
+        run: |
+          set -x
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/lib/jvm \
+            /usr/local/share/powershell /usr/share/swift || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - uses: actions/checkout@v5
+        with:
+          # The branch, not the commit that started the run: a run that waited
+          # releases what came in since.
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0 # with tags
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            substituters = https://reinthal-nix-store.s3.eu-central-003.backblazeb2.com https://cache.nixos.org https://nix-community.cachix.org
+            trusted-public-keys = reinthal-nix-store:PKEXEQXsLCz9vWz71iaD1TYRLa4XbDQxjL8rrAccDwg= reinthal-nix-store-ci:uauSdxPq9pb+rA+eydO4XfH6AUr4m/nBigsaycX0uVs= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+
+      - name: Restore NVD feed cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/vulnix
+          key: vulnix-nvd-release-${{ github.run_id }}
+          restore-keys: |
+            vulnix-nvd-
+
+      - name: Release
+        run: scripts/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Save NVD feed cache
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/vulnix
+          key: vulnix-nvd-release-${{ github.run_id }}
+
+      - name: Disk space left
+        if: always()
+        run: df -h /
