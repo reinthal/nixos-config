@@ -295,6 +295,12 @@ in {
             float = true;
             size = "900 600";
           }
+          # pavucontrol, "Volume Control" in the launcher.
+          {
+            match.class = "^(org\\.pulseaudio\\.pavucontrol)$";
+            float = true;
+            size = "900 600";
+          }
         ];
 
         on = [
