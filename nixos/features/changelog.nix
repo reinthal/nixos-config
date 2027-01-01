@@ -131,7 +131,7 @@
         # Is there something to show?
         check) [ -n "$(notes)" ] ;;
         # Login shells.
-        banner) if notice; then seen; fi ;;
+        banner) notice && seen ;;
         # In the window. The service runs `closed` when the window is gone.
         window)
           notice || true
@@ -158,12 +158,15 @@ in {
   system.nixos.tags = ["v${version}"];
 
   # For bash and zsh. Not for scp, `ssh <host> <command>` or a desktop session,
-  # which has the window.
+  # which has the window. The news takes the place of the logo (./fastfetch.nix),
+  # which could push it off the screen.
   environment.loginShellInit = ''
     case $- in
       *i*)
         if [ -t 0 ] && [ -t 1 ] && [ "$(id -u)" != 0 ] && [ -z "''${WAYLAND_DISPLAY:-}''${DISPLAY:-}" ]; then
-          ${lib.getExe changelog} banner || true
+          if ${lib.getExe changelog} banner; then
+            export NIXOS_CONFIG_GREETED=1
+          fi
         fi
         ;;
     esac

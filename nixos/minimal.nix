@@ -16,6 +16,7 @@
     ./features/locales.nix
     ./features/deploy-checkout.nix
     ./features/changelog.nix
+    ./features/fastfetch.nix
   ];
   home-manager.extraSpecialArgs = {inherit inputs outputs;};
 
