@@ -8,6 +8,7 @@
 #   - gpg-agent comes from home-manager (drduh setup, ./gpg/agent.nix)
 #   - hyprlock with fingerprint unlock + hypridle auto-lock
 #   - Electron apps keep their secrets in gnome-keyring
+#   - Shift + brightness keys control the external monitor
 {
   lib,
   pkgs,
@@ -134,6 +135,25 @@ in {
     };
     locker = "hyprlock";
   };
+
+  # Shift + the brightness keys change the external monitor. The plain keys
+  # change the laptop panel (hyprland/hyprland.nix). Only here, because the Asahi
+  # kernel on nixbook has no DDC/CI, the channel this uses.
+  wayland.windowManager.hyprland.settings.bind = let
+    monitorBrightness = key: direction: {
+      _args = [
+        "SHIFT + ${key}"
+        (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${lib.getExe pkgs.local-pkgs.monitor-brightness} ${direction}")'')
+        {
+          locked = true;
+          repeating = true;
+        }
+      ];
+    };
+  in [
+    (monitorBrightness "XF86MonBrightnessUp" "up")
+    (monitorBrightness "XF86MonBrightnessDown" "down")
+  ];
 
   # Fingerprint is read by hyprlock itself (fprintd over D-Bus), in parallel
   # with the password field. PAM's fprintd is off for hyprlock on the NixOS
