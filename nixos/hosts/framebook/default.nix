@@ -31,6 +31,7 @@
     ../../features/apps/syncthing.nix
     # Hyprland + the ReGreet greeter (greetd)
     ../../features/desktop
+    ../../features/ddc.nix
     # GNOME registered as a second session in that same greeter
     ../../features/gnome-desktop
     ../../features/sops.nix

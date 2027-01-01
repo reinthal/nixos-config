@@ -80,6 +80,8 @@ This document lists all keybindings configured in `hyprland.nix`.
 
 | Keybind | Action |
 |---------|--------|
+| `XF86MonBrightnessUp` / `XF86MonBrightnessDown` | Laptop panel brightness |
+| `SHIFT + XF86MonBrightnessUp` / `SHIFT + XF86MonBrightnessDown` | External monitor brightness (framebook only; DDC/CI must be on in the monitor's menu) |
 | `ALT + Space` | Switch keyboard layout between US and Swedish (left Alt; shown in the bar) |
 | `SUPER + B` | Change wallpaper |
 | `CTRL SUPER + Q` | Lock screen (swaylock) |
