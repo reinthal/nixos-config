@@ -46,11 +46,16 @@ in {
 
   # Once per terminal: shells started from that one (nix develop, tmux panes, the
   # terminal in an editor) inherit the variable. Not for root and not for scp or
-  # `ssh <host> <command>`.
+  # `ssh <host> <command>`. The logo is smaller in a narrow terminal, such as one of
+  # two side by side on the laptop, where the lines next to the big one don't fit.
   environment.interactiveShellInit = ''
     if [ -z "''${NIXOS_CONFIG_GREETED:-}" ] && [ -t 0 ] && [ -t 1 ] && [ "$EUID" != 0 ]; then
       export NIXOS_CONFIG_GREETED=1
-      ${lib.getExe fastfetch}
+      if [ "''${COLUMNS:-0}" -ge 100 ]; then
+        ${lib.getExe fastfetch}
+      else
+        ${lib.getExe fastfetch} --logo nixos_small
+      fi
     fi
   '';
 }
