@@ -120,5 +120,18 @@
             attrs.preInstall;
         })
       else old;
+
+    # Lets monitor-brightness show external monitors in wayle's on-screen bar.
+    # Only for the version the patch was made for, so that a new wayle cannot
+    # break the daily update; the brightness keys work without it too. x86_64
+    # only, because nixbook has no DDC/CI and would compile wayle for nothing.
+    # See README "Temporary workarounds".
+    wayle =
+      if prev.stdenv.hostPlatform.isx86_64 && prev.wayle.version == "0.7.1"
+      then
+        prev.wayle.overrideAttrs (old: {
+          patches = (old.patches or []) ++ [./wayle/osd-slider.patch];
+        })
+      else prev.wayle;
   };
 }

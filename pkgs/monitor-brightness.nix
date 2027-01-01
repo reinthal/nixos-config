@@ -1,17 +1,19 @@
 # Raises or lowers the brightness of external monitors over DDC/CI, the control
 # channel in the video cable. Bound to Shift + the brightness keys in
-# home-manager/framebook.nix. Needs nixos/features/ddc.nix for access.
+# home-manager/framebook.nix. Needs nixos/features/ddc.nix for access, and the
+# patched wayle in overlays/default.nix to show the new value on the screen.
 {
   writeShellApplication,
   coreutils,
   ddcutil,
   gawk,
   gnugrep,
+  systemd,
   util-linux,
 }:
 writeShellApplication {
   name = "monitor-brightness";
-  runtimeInputs = [coreutils ddcutil gawk gnugrep util-linux];
+  runtimeInputs = [coreutils ddcutil gawk gnugrep systemd util-linux];
   text = ''
     case "''${1:-}" in
       up) sign=+ ;;
@@ -31,25 +33,44 @@ writeShellApplication {
     exec 9>"$dir/lock"
     flock -n 9 || exit 0
 
-    # Looking for monitors takes about a second, so remember their I2C buses for
-    # as long as the same connectors are in use.
-    connected="$(grep -lx connected /sys/class/drm/card*-*/status || true)"
-    if [ ! -s "$dir/buses" ] || [ "$(cat "$dir/connected")" != "$connected" ]; then
+    # Looking for monitors can take about a second, so remember their I2C buses
+    # and names for as long as the same monitors are connected (EDID checksum).
+    connected="$(
+      grep -lx connected /sys/class/drm/card*-*/status || true
+      cat /sys/class/drm/card*-*/edid 2>/dev/null | cksum || true
+    )"
+    if [ ! -s "$dir/monitors" ] || [ "$(cat "$dir/connected")" != "$connected" ]; then
       echo "$connected" > "$dir/connected"
       # Only "Display <n>" blocks: the laptop panel is listed as "Invalid display".
       ddcutil detect --brief \
-        | awk '/^[^ ]/ {ok = /^Display /} ok && sub(/.*I2C bus: *\/dev\/i2c-/, "")' \
-        > "$dir/buses"
+        | awk '
+            /^[^ ]/ {ok = /^Display /}
+            ok && sub(/.*I2C bus: *\/dev\/i2c-/, "") {bus = $0}
+            ok && sub(/^ *Monitor: */, "") {split($0, id, ":"); print bus, id[2]}
+          ' > "$dir/monitors"
     fi
-    if [ ! -s "$dir/buses" ]; then
+    if [ ! -s "$dir/monitors" ]; then
       echo "no external monitor answers over DDC/CI" >&2
       exit 1
     fi
 
     # 10 is the code for brightness. Look again next time if a monitor fails.
-    mapfile -t buses < "$dir/buses"
-    for bus in "''${buses[@]}"; do
-      ddcutil --bus "$bus" --noverify setvcp 10 "$sign" "$step" || rm -f "$dir/buses"
+    mapfile -t monitors < "$dir/monitors"
+    for monitor in "''${monitors[@]}"; do
+      bus="''${monitor%% *}"
+      name="''${monitor#* }"
+      if ! ddcutil --bus "$bus" --noverify setvcp 10 "$sign" "$step"; then
+        rm -f "$dir/monitors"
+        continue
+      fi
+
+      # Show what the monitor answers ("VCP 10 C <current> <maximum>") in wayle's
+      # on-screen bar. The brightness is set by now, so a failure here is ignored.
+      percent="$(ddcutil --bus "$bus" --brief getvcp 10 \
+        | awk '$5 > 0 {printf "%d", $4 * 100 / $5}')" || continue
+      [ -n "$percent" ] || continue
+      busctl --user --timeout=1 call com.wayle.Shell1 /com/wayle/Shell com.wayle.Shell1 \
+        OsdSlider ssd "''${name:-Monitor}" ld-sun-symbolic "$percent" >/dev/null 2>&1 || true
     done
   '';
 }
