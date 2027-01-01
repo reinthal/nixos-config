@@ -4,7 +4,7 @@
 name = "cz_customize"
 version = "1.0.0"
 version_scheme = "semver2"
-tag_format = "v$version"
+tag_format = "test-v$version"
 bump_message = "bump: version $current_version → $new_version"
 update_changelog_on_bump = true
 

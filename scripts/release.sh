@@ -33,7 +33,7 @@ create_tag() { # <tag> <commit>
 
 head="$(git rev-parse HEAD)"
 version="$("$cz" version --project)"
-tag="v$version"
+tag="test-v$version"
 if ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
   # The first release, or a run that stopped between the commit and the tag.
   commit="$(git log -1 --first-parent --format=%H -- .cz.toml)"
@@ -96,4 +96,4 @@ oid="$(jq -n \
     fileChanges: {additions: $adds}
   }}}' \
   | gh api graphql --input - --jq .data.createCommitOnBranch.commit.oid)"
-create_tag "v$("$cz" version --project)" "$oid"
+create_tag "test-v$("$cz" version --project)" "$oid"

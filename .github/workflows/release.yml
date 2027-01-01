@@ -14,7 +14,7 @@ name: Release
 
 on:
   push:
-    branches: [flaked]
+    branches: [claude/project-thread-snyg24]
   workflow_dispatch:
 
 # Shared with update-flake.yml: both commit to flaked, and a commit fails if the
