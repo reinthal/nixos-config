@@ -1,0 +1,22 @@
+## v1.0.0 (2027-01-01)
+
+The first numbered version. It has what changed since 29 December 2026.
+
+### Security
+
+- **flix**: Jellyfin's ffmpeg 8.1.3 → 8.1.4 fixes about 150 CVEs, and 6 more are patched
+- **framebook**: the X server is off; X11 apps run in Xwayland
+- **framebook**: remmina, GNOME Connections, GNOME Remote Desktop, wf-recorder and VSCodium are gone, because they had many CVEs
+- **framebook**: only root can open avahi's socket (CVE-2025-59529)
+- **framebook**: Chromium replaces ungoogled-chromium, with telemetry and DNS over HTTPS off
+- **framebook**: neovim's marksman runs on .NET 10, because .NET 9 gets no more fixes
+
+### Added
+
+- **framebook**: the keyboard layout in the bar
+- **framebook**: Reaper
+- Versions, this changelog, and the security news at login
+
+### Updated
+
+- **framebook**: Proton Mail and Proton Meet follow Proton's own releases in the daily update

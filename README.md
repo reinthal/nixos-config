@@ -251,6 +251,49 @@ nix flake prefetch --json github:AsahiLinux/linux/<rev> | jq -r .hash
 To go back to the stock kernel, drop the `nixpkgs.overlays` line in the nixbook
 host config.
 
+## Releases
+
+The config has a version, made with
+[commitizen](https://commitizen-tools.github.io/commitizen/) from the commit
+messages. The rules are in `.cz.toml`:
+
+| Version | When | Commit type |
+| ------- | ---- | ----------- |
+| major | a new NixOS release | `nixos:` |
+| minor | a new kernel or Hyprland release (7.4 → 7.5, not 7.4.1 → 7.4.2) | `kernel:`, `hyprland:` |
+| patch | the daily update, security fixes, everything else that reaches a machine | `chore(flake):`, `security:`, `action:`, `feat:`, `fix:`, `refactor:`, `perf:`, `revert:` |
+
+Other types (`docs:`, `ci:`, `chore:`) make no release. Write only the patch types
+yourself: `.github/workflows/release.yml` runs after every push to `flaked` and
+after the daily update, compares framebook and flix with the last tag, and adds
+the `nixos:`, `kernel:`, `hyprland:` and `security:` entries, with the CVEs that
+are fixed. It then commits the new version and [CHANGELOG.md](CHANGELOG.md) to
+`flaked` and tags it, so **pull before your next push**.
+
+```sh
+nix run .#commitizen -- commit   # write a commit message step by step
+scripts/release.sh --dry-run     # the release that HEAD would get
+```
+
+A scope that is a host name, as in `security(flix): ...`, shows the entry on that
+host only. If a change needs something done by hand, say so in its own paragraph
+in the commit's body:
+
+```
+feat(framebook): move Proton Mail to a new profile
+
+action(framebook): Sign in to Proton Mail again.
+```
+
+### Security news at login
+
+`nixos/features/changelog.nix` shows the "Action needed", "New releases" and
+"Security" entries of each release once per user: as a banner in login shells (SSH
+and console), and as a window in Hyprland and GNOME. It also says when a restart
+is needed to run the installed kernel. `changelog` shows the whole file, and
+`rm ~/.local/state/nixos-config/changelog-seen` brings the notes back at the next
+login. The version is part of the name in the boot menu.
+
 ## Pinned Items
 
 Inputs held back from `nix flake update` because the latest upstream rev breaks
@@ -274,6 +317,7 @@ Config that only exists to dodge an upstream bug. Re-check on each
 | Patched `vulnix` | `pkgs/vulnix.nix`, used by `scripts/vulnix-scan.sh` | vulnix 1.12.5 does not see the patches of packages built with `__structuredAttrs`, so CVEs that nixpkgs has patched show up as open. Drop the patch, but keep the `productNames` and `upstreamVersions` tables: they make the scan cover packages that NVD lists under another name or version | Fixed upstream in [3596c69](https://github.com/nix-community/vulnix/commit/3596c6974446200e7f30af0c0f60b021044d0192), after 1.12.5 |
 | `jellyfin-ffmpeg` 8.1.4-1 | `overlays/default.nix` (`modifications`) | nixpkgs has 8.1.3-2; ffmpeg 8.1.4 fixes about 150 CVEs. The overlay turns itself off once nixpkgs has 8.1.4-1 or newer; delete it then | On nixpkgs master; not in `nixpkgs-unstable` as of 2026-12-30 |
 | `jellyfin-ffmpeg` CVE patches | `overlays/default.nix` (`modifications`), `overlays/jellyfin-ffmpeg/` | Fixes for 6 CVEs that are on FFmpeg master but in no 8.1 release; a crafted media file can trigger 4 of them in Jellyfin. The patches turn themselves off at 8.1.5; delete them then, and check in the CVE scan that 8.1.5 has the fixes | FFmpeg `release/8.1` has none of them as of 2026-12-30 |
+| Patched `commitizen` | `pkgs/commitizen.nix`, used by `scripts/release.sh` | commitizen 4.19.4 asks for `deprecated` below 2, nixpkgs has 3, so it does not build; two snapshot tests also fail with the newer pytest-regressions. Go back to `pkgs.commitizen` | [nixpkgs #607918](https://github.com/NixOS/nixpkgs/issues/607918), open as of 2027-01-01 |
 | avahi socket for root only | `nixos/hosts/framebook/default.nix` (`systemd.sockets.avahi-daemon`) | CVE-2025-59529: a local program can block mDNS by filling the socket | [avahi PR #975](https://github.com/avahi/avahi/pull/975), a draft as of 2026-12-30 |
 | `marksman` on .NET 10 | `pkgs/neovim/marksman.nix` | nixpkgs builds marksman for .NET 9, which is end of life. It turns itself off once nixpkgs has marksman 2026-12-18, which is made for .NET 10; then delete the file and the `marksman` lines in `pkgs/neovim/default.nix` | nixpkgs master still has 2026-02-08 as of 2026-12-30 |
 

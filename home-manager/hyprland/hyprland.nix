@@ -301,6 +301,12 @@ in {
             float = true;
             size = "900 600";
           }
+          # Security news after login (nixos/features/changelog.nix).
+          {
+            match.class = "^(me\\.reinthal\\.changelog)$";
+            float = true;
+            size = "900 600";
+          }
         ];
 
         on = [
