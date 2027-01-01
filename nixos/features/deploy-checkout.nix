@@ -80,6 +80,15 @@
     echo "nixos-config-sync: ${dir} at $(g log -1 --format='%h %s')"
   '';
 
+  # Root's part of `switch`, in one piece because every sudo needs a touch.
+  deploy = pkgs.writeShellScript "nixos-config-deploy" ''
+    set -euo pipefail
+    ${config.systemd.package}/bin/systemctl start nixos-config-sync.service
+    echo "switch: deploying $(${git} -C ${dir} log -1 --format='%h %s')"
+    exec ${config.system.build.nixos-rebuild}/bin/nixos-rebuild switch \
+      --flake ${dir}#$(${pkgs.hostname}/bin/hostname)
+  '';
+
   switch = pkgs.writeShellScriptBin "switch" ''
     set -euo pipefail
     FF_BKP=$HOME/.mozilla/firefox/default/search.json.mozlz4.hm-bkp
@@ -98,9 +107,7 @@
         echo "switch: warning: $SRC is $AHEAD commit(s) ahead of origin/${branch} — push first to deploy them" >&2
       fi
     fi
-    sudo systemctl start nixos-config-sync.service
-    echo "switch: deploying $(${git} -c safe.directory=${dir} -C ${dir} log -1 --format='%h %s')"
-    sudo nixos-rebuild switch --flake ${dir}#$(${pkgs.hostname}/bin/hostname)
+    sudo ${deploy}
   '';
 in {
   systemd.tmpfiles.rules = ["d ${dir} 0755 root root -"];
