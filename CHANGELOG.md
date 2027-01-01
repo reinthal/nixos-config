@@ -20,3 +20,708 @@ The first numbered version. It has what changed since 29 December 2026.
 ### Updated
 
 - **framebook**: Proton Mail and Proton Meet follow Proton's own releases in the daily update
+
+## test-v1.1.0 (2027-01-01)
+
+### New releases
+
+- **framebook**: Linux 7.3.9 → 7.4
+
+### Security
+
+- unbound 1.26.2 is gone; it had 9 CVEs, the worst CVE-2026-133557 (scored 9.8)
+- **framebook**: vscodium 1.143.17232 is gone; it had 24 CVEs, the worst CVE-2026-120779 (scored 9.6)
+- **framebook**: hdf5-cpp 1.14.6 → 2.3.0 fixes 36 CVEs, the worst CVE-2025-44904 (scored 8.8)
+- **framebook**: ffmpeg 8.1.3 → 8.1.4 fixes 168 CVEs, the worst CVE-2026-135736 (scored 8.1)
+- **framebook**: ffmpeg 9.0.2 → 9.1 fixes 161 CVEs, the worst CVE-2026-135736 (scored 8.1)
+- **framebook**: python3.14-urllib3 2.7.0 → 2.8.0 fixes 3 CVEs, the worst CVE-2026-97687 (scored 8.1)
+- **framebook**: 5 more packages with 10 fixed CVEs
+- **framebook**: Firefox 162.0.1 → 162.0.2
+- **flix**: jellyfin-ffmpeg 8.1.3-2 → 8.1.4-1 fixes 167 CVEs, the worst CVE-2026-135736 (scored 8.1)
+- **flix**: ffmpeg 9.0.2 → 9.1 fixes 160 CVEs, the worst CVE-2026-135736 (scored 8.1)
+- **flix**: binutils 2.46 → 2.46.1 fixes 5 CVEs, the worst CVE-2026-6846 (scored 7.8)
+- **flix**: sox 14.4.2-unstable-2021-05-09 → 14.9.0.1 fixes CVE-2023-34432 (scored 7.8)
+- **flix**: glibc 2.44-79 → 2.44-94 fixes 2 CVEs, the worst CVE-2026-5435 (scored 7.3)
+- **flix**: 2 more packages with 2 fixed CVEs
+- **flix**: Linux 6.18.68 → 6.18.71
+
+### Added
+
+- version the config and show security news at login
+- open the volume control as a floating window
+- keep Proton Mail current in the daily update
+- add reaper
+- enable nix-ld on flix
+- turn off the X server on framebook
+- show the keyboard layout in the bar
+- scan packages that NVD lists under another name
+- use Firefox instead of Chrome on framebook
+- turn off DNS over HTTPS and telemetry in Chrome
+- replace ungoogled-chromium with Google Chrome
+
+### Fixed
+
+- update Proton Mail desktop to 1.17.0 ahead of nixpkgs
+- container apps on flix
+- let only root open avahi's socket on framebook
+- patch 6 CVEs in jellyfin-ffmpeg
+- run neovim's marksman on .NET 10
+- update jellyfin-ffmpeg to 8.1.4-1 ahead of nixpkgs
+- keep the vi and vim commands on flix
+- let Firefox start from Chrome, keep Chrome's telemetry off
+- use upstream's vulnix fix instead of filtering in the scan script
+- make the vulnix scan retry, and leave out CVEs nixpkgs has patched
+- update inputs, take devenv and proton-vpn from nixpkgs master
+
+### Changed
+
+- move the neovim config from reinthal/neovim into pkgs/neovim
+- build GNOME Settings without gnome-remote-desktop
+
+### Updated
+
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+
+## test-v1.0.0 (2026-12-24)
+
+### Added
+
+- add vuln check
+- add switcher and special workspaces back
+- update kernel and system
+- **hyprland**: show the window title when the switcher has no icon
+- **hyprland**: use hyprshell for the SUPER + Tab window switcher
+- **hyprland**: hold-SUPER window switcher on SUPER + Tab
+- add hyprland config new setup
+- add nas to framebook
+- add wlots share
+- simplify
+- add dell screen
+- turn off some fancy feature
+- add truenas syncthing
+- add proton meet
+- add chrome plugins and CI for it
+- add autoupgrade
+- auto update
+- make hm part of user session
+- add autoupgrade
+- add ts
+- no suspend on power
+- secure config framebook
+- **framebook**: secure config
+- add framework laptop for real
+- wip add framebook
+- add framebook
+- add persistent network configs for blocking fake external hosts
+- add spotifu\
+- add new gpu cluster
+- add uv
+- add slacky and discordy\
+- add ts back
+- add nvim
+- add ghostty terminfo
+- add aligned-intelligence ssh target
+- switch to lua
+- **cli**: install cyberstrike via bun, drop broken nixpkgs package
+- **pentest**: wire sops secrets (njalla, openrouter) into the host
+- add pentest cloud init
+- add new signing key
+- add kernel remote build and remove impurity
+- update system
+- add bb details to keystore
+- add spice for nixbook
+- add nix ld for python
+- disable prempti
+- **aicab**: change node hostname
+- add aligned-intelligence node
+- update prempti
+- update prempti
+- update prempti
+- add hooks
+- various changes by claude loc
+- add calendar shortcut
+- add new fallback screen
+- new screen
+- update ssh add burp suite
+- add borg backups
+- add steam
+- waly conf?
+- move to wayle
+- move to regreet
+- move to sddm
+- add keybinds
+- correct ip
+- add docs and forwarding script
+- add gpg forwarding
+- add gpg forwarding
+- add new system to install path
+- make build  headless
+- add hf token'
+- add mailvelope
+- add timer
+- switch super for alt
+- swap command and alt
+- add wlots share
+- add vscode
+- add seek host
+- add foergejo
+- add splitting
+- switch to ghostty
+- add new menus for common things i do
+- add ghosttty
+- update flake
+- add rustic backups
+- add nix cache scripts to user-land
+- add public nix store
+- add b2 nix store info
+- add lambda fixes for nix flake
+- add b2 nix store keys
+- add bun to path
+- add handy transcription
+- add floating windows for nautilus and bitwarden
+- add claude extension to chrome
+- add keybind for toggle
+- update claude-desktop flake
+- add back claude desktop
+- make builds parallel
+- add codex and bubblewrap
+- add remote building for aarch64-linux
+- update the system
+- add cros sync for sekten/wlots
+- add notifications for calendar events
+- remove ferroxide
+- add protonmail ics static cal
+- add gb collection and generation lifecycle management docs
+- add back master branch overlay
+- add a bootstrap script
+- add tidal-dl
+- add bash arena address pools
+- make docker rootless
+- add docker to build
+- add google calendar
+- add google calender secret
+- add brew bins to path
+- add temp secrets
+- add protonmail bridge with caldav support
+- add bridge pw
+- add ferroxide protonmail server
+- add nixos mcp for codex
+- configure protonmail bridge creds
+- add mail bridge
+- add secrets
+- clawd it up
+- configure email and sops for openclaw
+- add more cli tools
+- add khal
+- add managarr
+- add secrets
+- add google
+- add secrets
+- add sane default
+- add vdirsync
+- add back a missing secret\
+- configure vdirsyncer
+- add secrets
+- add secrets
+- add icloud password
+- simplify claw deployment
+- try codex
+- add rofi search for commands
+- add reaper
+- update flix
+- add reaper to build
+- remove bitwarden cli, revert to vscodium
+- fix screen
+- add displayport 6.18
+- disable ipv6
+- add automatic timezone for laptop
+- add igdb creds
+- add claude code to nix
+- enable cdi
+- add back whisper?
+- add power management upower
+- simplify mesage
+- open jupyuter ports
+- finialize color
+- update bootstreen colors
+- remove ipv6
+- convert homdir to path
+- add home manager standalone
+- instruct claude
+- update claude instructions
+- add mcp server for nixos
+- remove ipv6\
+- add minecraft
+- update kernel
+- add node back
+- add printer functionality to laptop
+- add discord default
+- make protonmail default
+- throw out gnome
+- ditch marble shell
+- remove flatpak
+- remove marble shell
+- add discord fastckey
+- add libreoffice
+- add terminal pdf viewer
+- add anime volume
+- simplify switch script'
+- remove opacity and dim
+- add oro uni container
+- move syncthing config to config folder
+- add syncthing
+- update claude desktop
+- add bitwarden cli
+- remove overloay
+- add firefox
+- add extentions
+- do more configuration of ff
+- drop  zen go back to firefox lol
+- add anki
+- disable ipv6
+- add wireguard
+- add fido2 encryption setup
+- upgrade home manager, nixpkgs and apple-silicon
+- update home manager
+- go to unstable branch
+- add hardware acceleration
+- add non-distributable firmware
+- add new nixbook
+- allow immich
+- add photos share to flix
+- add uv for mcp
+- update nix darwin
+- add inter
+- **pinchflat**: configure yt-dlp cookies more
+- **pinchflat**: configure yt-dlp cookies
+- **chromium**: get cookies locally
+- make devenv unstable
+- **pinchflat**: try fix user
+- **flix**: add pomdan
+- add hyprshotback
+- track marble shell outside of this repo;
+- implement marble switcher
+- add tailscale to nixbook
+- make it developmentserver
+- needed for users
+- productionize jellyfin+meiliesearch
+- add meilisearch
+- add linear hotkey
+- remove plex
+- addd planka todo
+- add ngrok
+- add back claude
+- **build**: expose port for voice assist
+- add ollama for localllms
+- add pinchflat to flix
+- enable dynamically linked execcs
+- **cli**: add svtplay-dl
+- OPENCODE YO! Happy birthday Daniel
+- add master overlays
+- add unstable packages and master to pkgs overlay
+- **flix**: add flix services
+- add creds for nixbuilder s3 cache
+- add configuration for nixbuilder
+- add binary cache
+- add tailscale
+- add tailscale
+- **darwin**: add cursor
+- **darwin**: remove yubico authenticator
+- **darwin**: add chrome, update darwin
+- **darwin**: make darwin up to date
+- add steam
+- enable gh authentication and credential manager
+- wtf
+- **build**: remove gh token in favor of gh auth login
+- add gh
+- **knwoyourdata**: configure githubauth
+- add networking, add pam2 yubikey module
+- add workstation
+- add icons
+- add discord on x86
+- **mcp**: add uv and nodejs for mcp
+- ad claude desktop
+- sinkhole moziall telemetry
+- update en browser
+- update flake browser
+- add cursor from nixpkgs
+- add cursor and zen browser
+- **gui**: add cursor ai
+- remove firefox
+- add marble dotfiles
+- remove old ags
+- add back nvim, disable marble
+- remove trash code
+- fix kitty terminal
+- remove hyprland from solo package
+- add winamp-ish
+- add game dev stuf
+- add godot
+- update reinthal config
+- add my own neovim config
+- add just back
+- add databricks cli
+- add databricks cli
+- add back depredacted stuff
+- add both scripts
+- add harlequin
+- add github auth script
+- add telegram remove mpvpaper
+- add databricks cfg
+- add databricks token
+- add reload script
+- fix borders hyprland on start
+- add git lfs
+- rearrange packages
+- add trim-generations, add mpv and mpvpaper
+- add special workspaces for static apps
+- add signal to aarch64
+- start adding plasma rising
+- add plasma variation
+- remove morgen, outlook not compatible
+- add back morgen
+- add evolution
+- add appl password
+- add lftp
+- add nixos github pat
+- **seed**: add tailscale
+- parametrize s3fs
+- refactor seed
+- add seed
+- add navidrome
+- add jellyin. Move remmina to default home manager
+- remove alactritty
+- update kernel and nixpkgs
+- add devenv options
+- add knowyourdata pat
+- pin packages to 24.11, add chromium
+- **hm**: add swaylockä
+- **hm**: add nixd and refactor
+- **zed**: add pyright
+- **gui**: add spotify
+- add tcpdump for troubleshooting
+- gpu for podman ok, add new harddrive for build
+- **build**: add drive
+- update asahi, update packages
+- update system
+- fix nvidia bug on 6.11
+- unpin linux kernel from nvidia builds
+- update
+- update laptop
+- add ollama
+- update nixpkgs
+- wip add pypr configs
+- add maximal nvim
+- add ollama
+- git track zed settings
+- add scratchpad script tweaks, add zed
+- add pypr
+- add scratchpad script
+- add bindings for stratchpad and hdrop
+- add github token to devens
+- add github token
+- lets go flatpaks instead for mail;
+- simply add mailspring
+- add sops to nixbook
+- add spicy name to file
+- start neomutt config
+- add relay to flake
+- update nixpkgs
+- add neovim flake
+- add workspaces for monitors
+- fix screens for communications apps
+- open spark port
+- rm sudo for ada add nas to build, add slack desktop app for x86
+- add yq
+- add reaper
+- remove stale keys
+- remove stale shell
+- sumplify workspace, remove dead config
+- add nas
+- add zram swap
+- add pgp public key
+- downgrade nix again : (
+- update nix
+- add dbeaver
+- add podman
+- add brave
+- add hyprshot
+- **desktop**: add kdeconnect
+- **nixos**: add nix-sops
+- **nixos/nixbook**: add nas
+- **wallpapers**: ignore wallpaperfolder
+- **nixos**: add gnome-tweaks for gui to icon theme
+- **hm**: add btop
+- **code**: add vscode fhs
+- **ags**: add ags simple bar
+- **home-manager/darwin**: refactor to make new hm and darwin work together
+- **darwin/home-manager**: wip refactor
+- **desktop**: document config
+- **desktop,networking**: wip refactoring
+- **desktop**: add stub desktop
+- **cli**: start factoring out cli
+- **flaked**: add todo for work in progress
+- **darwin**: add signal
+- **readme.md**: add docs
+- remove boilerplate nvim settings
+- **vim**: add lazyvim
+
+### Fixed
+
+- new git.settings.user for aligned intelligence
+- broken proton meet
+- broken discord
+- rm deb group
+- **hyprland**: resolve Chromium and Obsidian icons in the switcher
+- **hyprland**: commit window switch on SUPER release, stop list flashing
+- flix
+- kernel bump
+- drop burp java exploit
+- get rid of tailscale
+- drop distrobox
+- **vulnix**: restore false-positive whitelist entries
+- clean up hyprland
+- codium plugins
+- rm vscode
+- monitor placement
+- switch wifi backend
+- update packages and fix deprecated option
+- add sthlm
+- **hyprland**: run CB342CK ultrawide at 75Hz
+- drop old dep not needed
+- borg backups working
+- spotify
+- scale on big screen
+- rm discordy
+- **ai**: add missing hosts
+- use hostname instead
+- new host new life
+- **bootstrap**: don't exec zsh without a tty
+- **pentest**: resolve bind.dnsutils/dig delv collision
+- update screen settings for dp-1
+- update screen settings
+- **pentest**: embed ssh key as base64 in cloud-init
+- missing outputs from kernel compilation
+- cyberstrike updated hash
+- secret environment
+- oopsie { -> p
+- remove unnecessary file
+- silence HM eval warnings, repair calendar keybind
+- borg backups working
+- make symbolic
+- steam asahi!!!
+- move to this hacky flake
+- claude is being a bad ai
+- disable hyprland lua config
+- bad greetd toml generation
+- update formware layout
+- rollback kernel
+- add to path
+- silence warnings for new config
+- side monitor scale
+- second screen resolution
+- start hyprland
+- **claude-desktop**: pinned due to bug
+- remove depricated option
+- **wallpaper**: asd
+- kernel compat for flix
+- the script linked the folder should link specifics
+- fix public url
+- fallback to uploading hm profile on non-nixos systems
+- **impure**: system warning
+- add sops to lambda
+- use current system during build
+- **binary-cache**: correct endpoint urls for backblaze
+- when taking out the trash
+- **email**: calendar sync sekten -> icloud sekten
+- **cli**: uv ssl path
+- remove more ferro
+- setup script
+- remove zoom
+- remove temp
+- remove email tempor
+- remove trash
+- **nixbook**: add default arg
+- nvidia card specification no longer needed
+- nvidia card switched to card0 from card1 lol
+- oopsise
+- **nixbook**: remove dead config
+- move back to vscode
+- add zsh default shell
+- inject user from current user
+- home manager standalone
+- new config for build
+- add waybar to startup of hyprland
+- remove superflous packages
+- add smtp token
+- update claude desktop
+- simplify flix host
+- remove opacity and gamedev
+- revert nfs share broken fix for setting default file permissions
+- nas create options but this didnt wokr
+- remove deprecated settings
+- update signal
+- update nunstable packages
+- screensize
+- **navidrome**: fix user
+- make 1000 group default for services
+- navidrome read only
+- signal db ondesktop broken
+- update marble v3
+- update flake
+- update marble shell again
+- update marble shell, remove meilisearch
+- temp stuff
+- import modules
+- productionize
+- move to unstable package
+- remove prod env from jellyfin
+- set1270.0.1 default and productionize jellyfin+meile setup
+- set1270.0.1 default and productionize jellyfin+meile setup
+- set default ip to 0.0.0.0 sane default
+- rempve planka in favor of linear
+- change smb -> nfs agan
+- change smb -> nfs
+- remove pyprland & refactor
+- add github pat kyd
+- remove cursor2
+- remove cursor
+- update cursor to no avail
+- remove bt from build and change font for marble
+- planka default login
+- **flix**: update domain name
+- use builtins.readFile for planka secrets interpolation
+- secrets permissions
+- sops planka pw
+- sopsplanka2
+- sopsplanka
+- reconfigure secrets
+- add mcp-proxy
+- remove noperm
+- update whisper model;
+- add anthropic back
+- disable password authentication
+- remove plex, add claude and opencode config
+- add claude-code
+- cleanup deps
+- **flix**: add stateversion
+- update nixos
+- remove claude-desktop and uv
+- **nvidia**: repin linux : (
+- remove github auth
+- add steam
+- remove cursor flake
+- remove ollama from build host
+- nerdfonts
+- fonts nerdfonts to nerd-fonts.*
+- update reinthalVim
+- update nix packages
+- update reinthal neovim
+- remove oldsecret databricvks
+- update neovim package
+- open dremio port
+- remove databrickcfg
+- remove stale secret
+- add stateVersion to build host
+- open invoke port
+- configure it to run after ags has been started
+- reload on start to fix large borders setting not applied
+- add more missing dependencies
+- add qt5 compatability
+- refactor plasma
+- kitty warning api change
+- plasma
+- add plasma6  specialization
+- refactor to add stateVersion being passed from the parent host module
+- update knowyourdata token
+- broken s3fs config no such torrent dir
+- go back
+- **openwebui**: move path to big drive
+- removed options in hyprland
+- signal-desktop
+- remove merge conflict values
+- unversion settings for now
+- ollama oopsie
+- add token to environment
+- update token paths
+- remove broken thunderbird
+- linting
+- move accounts.email to where it belongs
+- warning gnome.gnome-remote... to gnome-remote
+- removed stale config
+- remove deprecation warning for opengl
+- remove python hack
+- test new resolution
+- remove poetry and to go poetry2nix
+- add shared library path for poetry
+- **ags**: fix settings launch
+- **home-manager**: add back terminal apps
+- **home-manager**: linting
+- **home-manager**: linting
+- **darwin/home-manager**: wip refactor some more
+- **darwin**: wip refactor
+- **darwin**: wip refactor
+- **home-manager**: wip refactor
+- **home-manager**: remove superflous config
+- **waybar**: reformat networking
+- **flake**: linting
+
+### Changed
+
+- remove dead code
+- simplify
+- upstream change
+- remove trash
+- remove ferroxide
+- complete refactoring of secretsFile
+- remove google no workie
+- remove google no workie
+- **podman**: remove deprecated command
+- **flake.nix/nixpkgs**: remove master branch, update unstable to match unstable
+- **nvidia**: make into a nix module instead
+- remove dcp
+- flix remove some packages
+- remove marlbe shell
+- rename pinentry
+- move packages for easier readabilitu
+- try adding master to pkgs
+- move dotfiles
+- remove more dead code
+- remove deprecated hardware.pulseaudio
+- make spotify optioanl
+
+### Updated
+
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs, update chromium extensions
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
+- **flake**: update inputs
