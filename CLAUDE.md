@@ -163,6 +163,24 @@ The weekly CI scan (`.github/workflows/vulnix.yml`, `scripts/vulnix-scan.sh`)
 covers the whole framebook and flix closures with the whitelist applied; this check is
 the per-package gate before something gets in.
 
+### Releases and Changelog
+
+Versions, tags and `CHANGELOG.md` come from commit messages through commitizen
+(`.cz.toml`, README "Releases"). `.github/workflows/release.yml` makes the release
+after every push to `flaked`; never bump the version, tag or edit `CHANGELOG.md`
+by hand in a change.
+
+- Use `feat`, `fix`, `security`, `refactor`, `perf` or `revert` for what reaches a
+  machine (patch release), and `docs`, `ci`, `test` or `chore` for what does not.
+- Do not write `nixos:`, `kernel:` or `hyprland:` entries, or `security:` entries
+  for CVEs that a version update fixes: `scripts/release-notes.py` finds those.
+  Write `security(<host>): ...` for fixes it cannot see: a changed setting, or an
+  update that fixes CVEs and adds them to the whitelist for the new version.
+- `security` and `action` entries are shown to the user at login. Write them for a
+  reader who does not know the code, in one sentence.
+- If the user has to do something after the deploy, add a paragraph
+  `action(<host>): ...` to the commit's body.
+
 ### Pinned Inputs
 
 Some flake inputs are deliberately held back from `nix flake update` because
