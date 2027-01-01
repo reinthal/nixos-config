@@ -69,33 +69,11 @@ setup-gpg-forward cw-login
 ```
 
 `aligned-intelligence` doesn't need it: `home-manager/gpg/forwarded.nix` and its
-host config do the same. `flix` has no signing on purpose: nothing there needs it,
-and Jellyfin runs as the same user.
+host config do the same. Don't use either on `flix`: Jellyfin runs there as the
+same user and faces the network, so it could reach the forwarded agent.
 
 The newest connection to a machine holds the agent. When it closes, signing in
 older sessions says "No agent running" until you connect once more.
-
-### `yubikey-guard`
-
-Shows a notification while the YubiKey waits for a touch: what it is for (sudo, SSH
-login, signature, decryption), and which machine or local command asks. Runs as a
-user service between gpg-agent and everything that uses it
-(`home-manager/gpg/guard.nix`), one request at a time, so that the touch always
-belongs to the notification on screen.
-
-Machines listed in `home-manager/gpg/forward-gpg-agent.nix` can only ask for
-signatures and sudo. Anything else, such as logging in to a third machine with the
-forwarded key, is refused, with a notification. A machine reached with `ssh -A` isn't
-known by name and may also ask for logins; the notification then says "another
-machine" and shows the `ssh` command.
-
-It can't say which program asks on another machine, because that machine would have
-to be trusted to tell the truth. Websites (passkeys) and disk unlocking don't go
-through gpg-agent, so they get no notification.
-
-```bash
-journalctl --user -u yubikey-guard   # what was asked, and how it ended
-```
 
 ### `timer-bar`
 
@@ -121,13 +99,7 @@ On every NixOS host via `environment.systemPackages`.
 
 | Command | What it does |
 |---|---|
-| `switch` | Syncs the root-owned `/etc/nixos-config` to `origin/flaked` (`nixos-config-sync.service`), then runs `nixos-rebuild switch --flake /etc/nixos-config#$HOSTNAME`, both in one `sudo`. The sync refuses commits not signed by the YubiKey or GitHub's web-flow key, so commit (signed) and push first; it warns about uncommitted/unpushed work in `~/nixos-config`. To try an unpushed change: `sudo nixos-rebuild test --flake ~/nixos-config#$HOSTNAME`. Clears a stale Firefox search backup first. |
-
-`sudo` takes only a touch of the YubiKey, no password or fingerprint, in every
-session and every time (`nixos/features/yubikey-sudo.nix`). Over SSH it asks the YubiKey in the
-laptop you connect from. That works for the machines in
-`home-manager/gpg/forward-gpg-agent.nix`. `ssh -A` works for others, but lets them
-ask for logins to any machine too.
+| `switch` | Syncs the root-owned `/etc/nixos-config` to `origin/flaked` (`nixos-config-sync.service`), then `sudo nixos-rebuild switch --flake /etc/nixos-config#$HOSTNAME`. The sync refuses commits not signed by the YubiKey or GitHub's web-flow key, so commit (signed) and push first; it warns about uncommitted/unpushed work in `~/nixos-config`. To try an unpushed change: `sudo nixos-rebuild test --flake ~/nixos-config#$HOSTNAME`. Clears a stale Firefox search backup first. |
 
 ---
 
