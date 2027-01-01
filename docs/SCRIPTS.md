@@ -68,6 +68,13 @@ setup-gpg-forward <user@host> [gpg-key-id-or-email]
 setup-gpg-forward cw-login
 ```
 
+`aligned-intelligence` doesn't need it: `home-manager/gpg/forwarded.nix` and its
+host config do the same. Don't use either on `flix`: Jellyfin runs there as the
+same user and faces the network, so it could reach the forwarded agent.
+
+The newest connection to a machine holds the agent. When it closes, signing in
+older sessions says "No agent running" until you connect once more.
+
 ### `timer-bar`
 
 Waybar countdown module + daemon. Simple countdown or looping pomodoro, picked
