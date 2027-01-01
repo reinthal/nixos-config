@@ -116,7 +116,6 @@
   # Install firefox.
   programs.nix-ld.enable = true;
   programs.zsh.enable = true;
-  programs.firefox.enable = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
