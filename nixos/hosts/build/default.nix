@@ -82,10 +82,7 @@
   environment.shellInit = ''
     export GPG_TTY="$(tty)"
      ${pkgs.gnupg}/bin/gpg-connect-agent /bye
-    # Over SSH, keep the laptop's agent: sudo asks it (features/yubikey-sudo.nix).
-    if [ -z "$SSH_CONNECTION" ]; then
-      export SSH_AUTH_SOCK="/run/user/$UID/gnupg/S.gpg-agent.ssh"
-    fi
+     export SSH_AUTH_SOCK="/run/user/$UID/gnupg/S.gpg-agent.ssh"
   '';
 
   programs = {

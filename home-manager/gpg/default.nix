@@ -1,5 +1,5 @@
 {
-  imports = [./forward-gpg-agent.nix ./guard.nix];
+  imports = [./forward-gpg-agent.nix];
 
   programs.gpg = {
     enable = true;

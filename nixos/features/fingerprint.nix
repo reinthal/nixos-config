@@ -1,5 +1,4 @@
-# Fingerprint reader (fprintd), used for polkit and the lock screen. sudo takes
-# only the YubiKey (yubikey-sudo.nix).
+# Fingerprint reader (fprintd), used for sudo, polkit and the lock screen.
 #
 # The ReGreet login takes the password only: gnome-keyring is encrypted with
 # the login password and a fingerprint gives PAM nothing to unlock it with.
@@ -17,8 +16,8 @@
     hyprlock.fprintAuth = false;
     # swaylock only calls PAM after Enter, so fprintd there is unusable.
     swaylock.fprintAuth = false;
-    sudo.fprintAuth = false;
-    # Fingerprint is enough for polkit; Ctrl+C falls back to password.
+    # Fingerprint is enough for sudo / polkit; Ctrl+C falls back to password.
+    sudo.fprintAuth = lib.mkDefault true;
     polkit-1.fprintAuth = lib.mkDefault true;
   };
 }

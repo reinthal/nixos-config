@@ -3,7 +3,6 @@
   pkgs,
   ...
 }: {
-  imports = [./features/yubikey-sudo.nix];
   security.sudo.enable = true;
   security.sudo.wheelNeedsPassword = true;
   programs.zsh.enable = true;
