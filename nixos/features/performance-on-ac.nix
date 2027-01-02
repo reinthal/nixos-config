@@ -40,6 +40,11 @@ in {
               substituteInPlace src/power-profiles-daemon.c --replace-fail \
                 'data->active_profile = profile;' \
                 'data->active_profile = data->selected_profile = profile;'
+              # The tests wait about a second for the daemon, which is too short
+              # while a big package builds next to it.
+              substituteInPlace tests/integration_test.py \
+                --replace-fail 'timeout=800,' 'timeout=8000,' \
+                --replace-fail 'timeout=1200,' 'timeout=12000,'
             '';
         });
   };

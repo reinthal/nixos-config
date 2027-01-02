@@ -42,7 +42,7 @@ FACTS = """c: {
 def run(*args, ok=(0,)):
     p = subprocess.run(args, stdout=subprocess.PIPE, text=True, check=False)
     if p.returncode not in ok:
-        sys.exit(f"{' '.join(args)} failed with exit code {p.returncode}")
+        sys.exit(f"{' '.join(map(str, args))} failed with exit code {p.returncode}")
     return p.stdout
 
 
