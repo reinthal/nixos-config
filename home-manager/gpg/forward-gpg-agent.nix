@@ -1,23 +1,26 @@
-{pkgs, ...}: let
+{
+  lib,
+  pkgs,
+  ...
+}: let
   # gpg-agent forwarding over SSH.
   #
-  # Signs/decrypts on a remote host using THIS machine's Yubikey. The remote
-  # holds no key material: its gpg talks to our forwarded agent socket.
+  # Signs on a remote host using THIS machine's Yubikey. The remote holds no key
+  # material: its gpg talks to a socket that ssh connects back to this machine.
   #
-  # We forward the LOCAL "extra" socket (restricted: crypto ops only, refuses
-  # key management) onto the remote's standard agent-socket path, so remote
-  # gpg picks it up transparently.
+  # That socket belongs to yubikey-guard (guard.nix), one per machine. It shows
+  # which machine asks for what, and passes on nothing but signatures and sudo.
   #
   # Local uid is kog=1000 on every host in this repo.
-  localExtraSocket = "/run/user/1000/gnupg/S.gpg-agent.extra";
+  guardSocket = host: protocol: "/run/user/1000/yubikey-guard/${host}.${protocol}";
 
-  # Bind the remote's standard agent-socket to our local extra socket.
+  # gpg on the remote: bind its standard agent-socket to our socket.
   # Verify a remote uid with: gpgconf --list-dirs agent-socket
-  forwardTo = remoteUid: {
+  forwardTo = host: remoteUid: {
     RemoteForward = [
       {
         bind.address = "/run/user/${toString remoteUid}/gnupg/S.gpg-agent";
-        host.address = localExtraSocket;
+        host.address = guardSocket host "gpg";
       }
     ];
     # Unlink a stale remote socket before binding. Only takes effect if the
@@ -25,7 +28,16 @@
     # on non-NixOS hosts bootstrap-home-manager.sh adds it to /etc/ssh/sshd_config.d/).
     StreamLocalBindUnlink = "yes";
   };
+
+  # sudo on the remote, which takes only the YubiKey (nixos/features/yubikey-sudo.nix).
+  # The guard runs on Linux only. Without its socket even `ssh -A` forwards nothing.
+  sudoOn = host:
+    lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      ForwardAgent = guardSocket host "ssh";
+    };
 in {
+  local.yubikeyGuard.hosts = ["aligned-intelligence" "build" "cw-login" "flix"];
+
   # `setup-gpg-forward <user@host>` — provision the remote + verify the forward.
   home.packages = [pkgs.local-pkgs.setup-gpg-forward];
 
@@ -49,7 +61,7 @@ in {
       # cw-login — auth with the Yubikey OpenPGP key, same as build.
       # Remote uid assumed 1000; verify with: gpgconf --list-dirs agent-socket
       "cw-login" =
-        forwardTo 1000
+        forwardTo "cw-login" 1000
         // {
           HostName = "216.153.49.84";
           User = "q_alexander";
@@ -62,7 +74,8 @@ in {
           ServerAliveCountMax = 3;
         };
       "build.reinthal.me" =
-        forwardTo 1000
+        forwardTo "build" 1000
+        // sudoOn "build"
         // {
           User = "kog";
           # Authenticate with the Yubikey's OpenPGP auth key via gpg-agent's
@@ -83,7 +96,8 @@ in {
       # session, so the jump host never sees the forwarded socket.
       # Also by address, for `ssh -J root@pve.aligned-intelligence.eu 10.99.1.50`.
       "aligned-intelligence 10.99.1.50" =
-        forwardTo 1000
+        forwardTo "aligned-intelligence" 1000
+        // sudoOn "aligned-intelligence"
         // {
           HostName = "10.99.1.50";
           ProxyJump = "pve.aligned-intelligence.eu";
@@ -94,6 +108,9 @@ in {
           PubkeyAuthentication = true;
           IdentityAgent = "/run/user/1000/gnupg/S.gpg-agent.ssh";
         };
+      # No commit signing here: nothing on flix needs it, and Jellyfin runs there as
+      # the same user, so it could ask too.
+      "flix flix.reinthal.me" = sudoOn "flix";
       # Oracle Cloud Ubuntu VM — auth with this host's id_ed25519 (kog@nixbook).
       "150.136.45.203" = {
         User = "ubuntu";

@@ -30,7 +30,7 @@
     enableSshSupport = true;
     enableZshIntegration = true;
     enableBashIntegration = true;
-    # Restricted socket forwarded to remotes (gpg/forward-gpg-agent.nix).
+    # Restricted socket that requests from other machines end up at (gpg/guard.nix).
     enableExtraSocket = true;
     enableScDaemon = true;
     # drduh's cache TTLs (seconds). The card itself keeps the PIN verified

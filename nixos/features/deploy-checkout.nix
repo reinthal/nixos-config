@@ -60,15 +60,7 @@
       verify origin/${branch}
       g reset --hard origin/${branch}
     fi
-    # A laptop that slept through the nightly upgrade runs it on waking, a few
-    # seconds before the network is back. Keep trying for two minutes.
-    until g fetch origin ${branch}; do
-      if [ "$SECONDS" -ge 120 ]; then
-        echo "nixos-config-sync: could not fetch ${remote}" >&2
-        exit 1
-      fi
-      sleep 5
-    done
+    g fetch origin ${branch}
     OLD=$(g rev-parse HEAD)
     NEW=$(g rev-parse origin/${branch})
     if [ "$OLD" != "$NEW" ]; then
@@ -86,6 +78,15 @@
     fi
     g clean -fdx
     echo "nixos-config-sync: ${dir} at $(g log -1 --format='%h %s')"
+  '';
+
+  # Root's part of `switch`, in one piece because every sudo needs a touch.
+  deploy = pkgs.writeShellScript "nixos-config-deploy" ''
+    set -euo pipefail
+    ${config.systemd.package}/bin/systemctl start nixos-config-sync.service
+    echo "switch: deploying $(${git} -C ${dir} log -1 --format='%h %s')"
+    exec ${config.system.build.nixos-rebuild}/bin/nixos-rebuild switch \
+      --flake ${dir}#$(${pkgs.hostname}/bin/hostname)
   '';
 
   switch = pkgs.writeShellScriptBin "switch" ''
@@ -106,9 +107,7 @@
         echo "switch: warning: $SRC is $AHEAD commit(s) ahead of origin/${branch} — push first to deploy them" >&2
       fi
     fi
-    sudo systemctl start nixos-config-sync.service
-    echo "switch: deploying $(${git} -c safe.directory=${dir} -C ${dir} log -1 --format='%h %s')"
-    sudo nixos-rebuild switch --flake ${dir}#$(${pkgs.hostname}/bin/hostname)
+    sudo ${deploy}
   '';
 in {
   systemd.tmpfiles.rules = ["d ${dir} 0755 root root -"];
@@ -131,6 +130,7 @@ in {
   # A laptop that slept through the night starts the upgrade the moment it wakes,
   # before it has a network. network-online.target does not help: it stays reached
   # since boot. So try for ten minutes, or the upgrade is lost until the next night.
+  # Counted in tries, because the laptop may sleep again in between.
   # Not part of the sync itself, because `switch` should fail at once when offline.
   systemd.services.nixos-upgrade-online = lib.mkIf config.system.autoUpgrade.enable {
     description = "Wait until ${remote} can be reached";

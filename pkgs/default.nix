@@ -12,6 +12,7 @@ rec {
   setup-gpg-forward = pkgs.callPackage ./setup-gpg-forward.nix {};
   hyprland-keybindings-menu = pkgs.callPackage ./hyprland-keybindings-menu.nix {};
   monitor-brightness = pkgs.callPackage ./monitor-brightness.nix {};
+  yubikey-guard = pkgs.callPackage ./yubikey-guard {};
   proton-meet = pkgs.callPackage ./proton-meet.nix {};
   vulnix = pkgs.callPackage ./vulnix.nix {};
   commitizen = pkgs.callPackage ./commitizen.nix {};
