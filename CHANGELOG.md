@@ -1,3 +1,19 @@
+## v1.0.6 (2027-01-02)
+
+### Action needed
+
+- **framebook**: Nothing to do for the YubiKey yet: sudo takes your password or fingerprint as before, because the change in 1.0.4 is on hold.
+- **aligned-intelligence**: Nothing to do for the YubiKey yet: sudo takes your password as before, because the change in 1.0.4 is on hold.
+- **flix**: Nothing to do for the YubiKey yet: sudo takes your password as before, because the change in 1.0.4 is on hold.
+
+### Fixed
+
+- **framebook**: give the tests of power-profiles-daemon more time
+
+### Changed
+
+- keep the password for sudo until the YubiKey has been tried for it
+
 ## v1.0.5 (2027-01-01)
 
 ### Added
