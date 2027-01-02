@@ -117,8 +117,28 @@ in {
 
   system.autoUpgrade.flake = dir;
   systemd.services.nixos-upgrade = lib.mkIf config.system.autoUpgrade.enable {
-    requires = ["nixos-config-sync.service"];
+    requires = ["nixos-upgrade-online.service" "nixos-config-sync.service"];
     after = ["nixos-config-sync.service"];
+  };
+  # A laptop that slept through the night starts the upgrade the moment it wakes,
+  # before it has a network. network-online.target does not help: it stays reached
+  # since boot. So try for ten minutes, or the upgrade is lost until the next night.
+  # Not part of the sync itself, because `switch` should fail at once when offline.
+  systemd.services.nixos-upgrade-online = lib.mkIf config.system.autoUpgrade.enable {
+    description = "Wait until ${remote} can be reached";
+    wants = ["network-online.target"];
+    after = ["network-online.target"];
+    before = ["nixos-config-sync.service"];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      for _ in $(seq 120); do
+        if timeout 20 ${git} ls-remote --exit-code ${remote} ${branch} > /dev/null; then
+          exit 0
+        fi
+        sleep 5
+      done
+      exit 1
+    '';
   };
 
   environment.systemPackages = [switch];
