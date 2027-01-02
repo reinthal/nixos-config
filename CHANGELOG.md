@@ -1,3 +1,9 @@
+## v1.0.7 (2027-01-02)
+
+### Updated
+
+- **flake**: update inputs
+
 ## v1.0.6 (2027-01-02)
 
 ### Action needed
