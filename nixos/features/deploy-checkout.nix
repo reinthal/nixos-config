@@ -60,7 +60,15 @@
       verify origin/${branch}
       g reset --hard origin/${branch}
     fi
-    g fetch origin ${branch}
+    # A laptop that slept through the nightly upgrade runs it on waking, a few
+    # seconds before the network is back. Keep trying for two minutes.
+    until g fetch origin ${branch}; do
+      if [ "$SECONDS" -ge 120 ]; then
+        echo "nixos-config-sync: could not fetch ${remote}" >&2
+        exit 1
+      fi
+      sleep 5
+    done
     OLD=$(g rev-parse HEAD)
     NEW=$(g rev-parse origin/${branch})
     if [ "$OLD" != "$NEW" ]; then
