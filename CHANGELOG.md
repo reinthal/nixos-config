@@ -1,3 +1,10 @@
+## v1.0.8 (2027-01-02)
+
+### Fixed
+
+- let the nightly update wait for the network
+- keep trying to reach GitHub when the nightly update starts on waking
+
 ## v1.0.7 (2027-01-02)
 
 ### Updated
